@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wisdom Corner Academy — Estados de Agregación y Teoría Cinética (Física y Química)</title>
+
+  <!-- Google Fonts: Playfair Display (títulos académicos) + Plus Jakarta Sans (lectura limpia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF8F5',
+            cream: '#F3EFE6',
+            ink: '#1E293B',
+            navy: {
+              DEFAULT: '#1B365D',
+              dark: '#122644',
+              light: '#2A4E82'
+            },
+            forest: {
+              DEFAULT: '#2D5A4C',
+              light: '#3E7A67',
+              soft: '#EBF4F0'
+            },
+            gold: {
+              DEFAULT: '#C59B27',
+              light: '#E3C565',
+              soft: '#FBF5E6'
+            },
+            borderWarm: '#E5DFD3'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(27, 54, 93, 0.06), 0 1px 4px rgba(27, 54, 93, 0.04)',
+            soft: '0 2px 10px rgba(27, 54, 93, 0.05)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .word-tile {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease;
+    }
+    .word-tile:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .gap-input {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .gap-input:focus {
+      outline: none;
+      border-color: #1B365D;
+      box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.14);
+    }
+
+    /* Contenedor SVG de flechas */
+    .match-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      overflow: visible;
+    }
+
+    /* Flashcards 3D */
+    .flashcard {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flashcard-front, .flashcard-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      position: absolute;
+      inset: 0;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Temporizador pulso crítico */
+    @keyframes pulseWarning {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .timer-warning {
+      animation: pulseWarning 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-gold-soft selection:text-navy">
+
+  <!-- ==================== CABECERA WISDOM CORNER ==================== -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-30 border-b-2 border-gold/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Marca e identidad con logo oficial -->
+        <div class="flex items-center gap-4">
+          <div class="shrink-0 flex items-center justify-center">
+            <img
+              src="Logo.png"
+              alt="Wisdom Corner Academy Logo"
+              class="h-[72px] sm:h-[80px] w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+              onerror="this.onerror=null; this.src='https://placehold.co/84x84/1B365D/E3C565?text=WC';"
+            />
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-white leading-none">Wisdom Corner Academy</h1>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/20 text-gold-light border border-gold/40">Física y Química · ESO</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Estados de Agregación de la Materia y <strong class="text-white font-semibold">Teoría Cinética (TCM)</strong></p>
+          </div>
+        </div>
+
+        <!-- Marcador Global -->
+        <div class="bg-navy-dark/80 border border-white/15 rounded-xl px-4 py-2 flex items-center gap-4 min-w-[240px]">
+          <div class="flex-1">
+            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+              <span class="font-medium">Progreso de práctica</span>
+              <span id="global-score-text" class="font-bold text-gold-light">0 / 60 pts</span>
+            </div>
+            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+              <div id="global-progress-bar" class="h-full bg-gradient-to-r from-gold to-gold-light rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="text-right border-l border-white/15 pl-3">
+            <div id="global-percent" class="font-serif text-lg font-bold text-white leading-none">0%</div>
+            <div class="text-[10px] text-slate-300 uppercase tracking-wide mt-0.5">Dominio</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación por Pestañas -->
+      <nav class="mt-3.5 flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Secciones de estudio">
+        <button data-tab="theory" class="tab-btn active flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white text-navy shadow-sm">
+          <span>📖</span>
+          <span>Guía y Flashcards</span>
+        </button>
+        <button data-tab="sec1" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>1. Estados y Cambios</span>
+          <span id="badge-sec1" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/15 text-slate-200">20</span>
+        </button>
+        <button data-tab="sec2" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>2. Teoría Cinética, T y P</span>
+          <span id="badge-sec2" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/15 text-slate-200">20</span>
+        </button>
+        <button data-tab="sec3" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>3. Gráficas y Retos</span>
+          <span id="badge-sec3" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/15 text-slate-200">20</span>
+        </button>
+        <button data-tab="exam" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-gold/25 text-gold-light border border-gold/40 hover:bg-gold/40">
+          <span>🎓</span>
+          <span>Examen Final (1h 30m)</span>
+          <span id="badge-exam" class="text-[11px] px-1.5 py-0.5 rounded-md bg-gold/30 text-white">15</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 space-y-8">
+
+    <!-- ========================================================== -->
+    <!-- PESTAÑA 0: GUÍA WISDOM CORNER + FLASHCARDS DE MEMORIZACIÓN -->
+    <!-- ========================================================== -->
+    <section id="panel-theory" class="tab-panel active space-y-6">
+      <!-- Banner de bienvenida -->
+      <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-44 h-44 bg-gold-soft rounded-bl-full opacity-70 pointer-events-none"></div>
+        <div class="relative z-10">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold bg-gold-soft px-3 py-1 rounded-full border border-gold/30 mb-3">
+            ✦ Guía Oficial de Física y Química · Wisdom Corner Academy
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">Estados de Agregación y <span class="italic text-forest">Teoría Cinética de la Materia</span></h2>
+          <p class="text-slate-600 mt-2.5 max-w-3xl leading-relaxed text-sm sm:text-base">
+            Estudia el resumen visual, memoriza los conceptos clave con las <strong>tarjetas giratorias (flashcards)</strong> y completa las tres secciones prácticas antes de enfrentarte al <strong>Examen Final de 15 preguntas (1 hora y media)</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Los 4 Estados de la Materia (Diagrama SVG interactivo / visual) -->
+      <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-6">
+        <h3 class="font-serif text-xl font-bold text-navy mb-2">1. Los 4 Estados de Agregación y sus Propiedades</h3>
+        <p class="text-sm text-slate-600 mb-5">Según cómo estén ordenadas y unidas sus partículas, la materia se presenta en cuatro estados principales:</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <!-- Sólido -->
+          <div class="bg-parchment rounded-xl border border-borderWarm p-4 text-center flex flex-col items-center">
+            <svg viewBox="0 0 120 90" class="w-28 h-20 mb-2">
+              <rect x="6" y="6" width="108" height="78" rx="8" fill="#E0ECFA" stroke="#1B365D" stroke-width="2"/>
+              <circle cx="30" cy="28" r="7" fill="#1B365D"/><circle cx="48" cy="28" r="7" fill="#1B365D"/><circle cx="66" cy="28" r="7" fill="#1B365D"/><circle cx="84" cy="28" r="7" fill="#1B365D"/>
+              <circle cx="30" cy="46" r="7" fill="#1B365D"/><circle cx="48" cy="46" r="7" fill="#1B365D"/><circle cx="66" cy="46" r="7" fill="#1B365D"/><circle cx="84" cy="46" r="7" fill="#1B365D"/>
+              <circle cx="30" cy="64" r="7" fill="#1B365D"/><circle cx="48" cy="64" r="7" fill="#1B365D"/><circle cx="66" cy="64" r="7" fill="#1B365D"/><circle cx="84" cy="64" r="7" fill="#1B365D"/>
+            </svg>
+            <h4 class="font-bold text-navy text-sm uppercase tracking-wide">Sólido</h4>
+            <p class="text-xs text-slate-600 mt-1">Forma propia · Volumen fijo · No fluye. Partículas vibran en posiciones fijas.</p>
+            <span class="text-[11px] font-semibold text-navy bg-white border border-borderWarm rounded-full px-2.5 py-0.5 mt-2">Ej: piedra, cuchara</span>
+          </div>
+          <!-- Líquido -->
+          <div class="bg-parchment rounded-xl border border-borderWarm p-4 text-center flex flex-col items-center">
+            <svg viewBox="0 0 120 90" class="w-28 h-20 mb-2">
+              <rect x="6" y="6" width="108" height="78" rx="8" fill="#EBF4F0" stroke="#2D5A4C" stroke-width="2"/>
+              <circle cx="28" cy="52" r="7" fill="#2D5A4C"/><circle cx="45" cy="46" r="7" fill="#2D5A4C"/><circle cx="64" cy="54" r="7" fill="#2D5A4C"/><circle cx="82" cy="48" r="7" fill="#2D5A4C"/><circle cx="96" cy="60" r="7" fill="#2D5A4C"/>
+              <circle cx="22" cy="69" r="7" fill="#2D5A4C"/><circle cx="40" cy="67" r="7" fill="#2D5A4C"/><circle cx="57" cy="71" r="7" fill="#2D5A4C"/><circle cx="75" cy="66" r="7" fill="#2D5A4C"/><circle cx="91" cy="73" r="7" fill="#2D5A4C"/>
+            </svg>
+            <h4 class="font-bold text-forest text-sm uppercase tracking-wide">Líquido (Fluido)</h4>
+            <p class="text-xs text-slate-600 mt-1">Sin forma propia · Volumen constante · Fluye. Partículas se deslizan entre sí.</p>
+            <span class="text-[11px] font-semibold text-forest bg-white border border-borderWarm rounded-full px-2.5 py-0.5 mt-2">Ej: agua, aceite</span>
+          </div>
+          <!-- Gas -->
+          <div class="bg-parchment rounded-xl border border-borderWarm p-4 text-center flex flex-col items-center">
+            <svg viewBox="0 0 120 90" class="w-28 h-20 mb-2">
+              <rect x="6" y="6" width="108" height="78" rx="8" fill="#FBF5E6" stroke="#C59B27" stroke-width="2"/>
+              <circle cx="24" cy="24" r="6" fill="#C59B27"/><path d="M30 24 L42 18" stroke="#C59B27" stroke-width="1.5" stroke-dasharray="2,2"/>
+              <circle cx="88" cy="26" r="6" fill="#C59B27"/><path d="M82 26 L68 32" stroke="#C59B27" stroke-width="1.5" stroke-dasharray="2,2"/>
+              <circle cx="52" cy="54" r="6" fill="#C59B27"/><path d="M58 54 L70 46" stroke="#C59B27" stroke-width="1.5" stroke-dasharray="2,2"/>
+              <circle cx="28" cy="68" r="6" fill="#C59B27"/><path d="M34 68 L44 74" stroke="#C59B27" stroke-width="1.5" stroke-dasharray="2,2"/>
+              <circle cx="96" cy="66" r="6" fill="#C59B27"/><path d="M90 66 L80 58" stroke="#C59B27" stroke-width="1.5" stroke-dasharray="2,2"/>
+            </svg>
+            <h4 class="font-bold text-amber-800 text-sm uppercase tracking-wide">Gas (Fluido)</h4>
+            <p class="text-xs text-slate-600 mt-1">Sin forma ni volumen fijo · Se comprime y expande · Fluye libremente.</p>
+            <span class="text-[11px] font-semibold text-amber-800 bg-white border border-borderWarm rounded-full px-2.5 py-0.5 mt-2">Ej: aire, helio</span>
+          </div>
+          <!-- Plasma -->
+          <div class="bg-parchment rounded-xl border border-borderWarm p-4 text-center flex flex-col items-center">
+            <svg viewBox="0 0 120 90" class="w-28 h-20 mb-2">
+              <rect x="6" y="6" width="108" height="78" rx="8" fill="#F3E8FF" stroke="#6B21A8" stroke-width="2"/>
+              <circle cx="26" cy="28" r="6" fill="#7E22CE"/><text x="26" y="31" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">+</text>
+              <circle cx="72" cy="22" r="5" fill="#EC4899"/><text x="72" y="25" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">-</text>
+              <circle cx="94" cy="48" r="6" fill="#7E22CE"/><text x="94" y="51" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">+</text>
+              <circle cx="48" cy="58" r="5" fill="#EC4899"/><text x="48" y="61" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">-</text>
+              <circle cx="28" cy="68" r="5" fill="#EC4899"/><text x="28" y="71" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">-</text>
+              <circle cx="78" cy="68" r="6" fill="#7E22CE"/><text x="78" y="71" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">+</text>
+            </svg>
+            <h4 class="font-bold text-purple-900 text-sm uppercase tracking-wide">Plasma</h4>
+            <p class="text-xs text-slate-600 mt-1">Gas ionizado con cargas positivas y negativas a muy alta energía.</p>
+            <span class="text-[11px] font-semibold text-purple-900 bg-white border border-borderWarm rounded-full px-2.5 py-0.5 mt-2">Ej: estrellas, rayos</span>
+          </div>
+        </div>
+
+        <!-- Comparativa Cambios de Estado -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-red-200 bg-red-50/60 p-4">
+            <h4 class="font-bold text-red-800 text-sm uppercase tracking-wide mb-2">🔥 Cambios Progresivos (Endotérmicos · Calentar)</h4>
+            <ul class="text-sm text-slate-700 space-y-1">
+              <li>• <strong>Fusión:</strong> Sólido → Líquido</li>
+              <li>• <strong>Vaporización:</strong> Líquido → Gas <em>(Evaporación / Ebullición)</em></li>
+              <li>• <strong>Sublimación:</strong> Sólido → Gas (directamente)</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+            <h4 class="font-bold text-blue-900 text-sm uppercase tracking-wide mb-2">❄️ Cambios Regresivos (Exotérmicos · Enfriar)</h4>
+            <ul class="text-sm text-slate-700 space-y-1">
+              <li>• <strong>Solidificación:</strong> Líquido → Sólido</li>
+              <li>• <strong>Condensación:</strong> Gas → Líquido</li>
+              <li>• <strong>Sublimación inversa (Deposición):</strong> Gas → Sólido</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fórmulas y Claves de Examen -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 border-t-4 border-t-navy">
+          <h4 class="font-serif text-lg font-bold text-navy mb-2">Temperatura (K y °C)</h4>
+          <p class="text-xs text-slate-600 mb-3">Mide la energía cinética media de las partículas. En el S.I. se mide en <strong>Kelvin (K)</strong>.</p>
+          <div class="bg-parchment rounded-lg p-3 text-center text-sm font-bold text-navy border border-borderWarm space-y-1">
+            <div>T (K) = T (°C) + 273</div>
+            <div>T (°C) = T (K) − 273</div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Cero absoluto: <strong>0 K = −273 °C</strong> (sin movimiento).</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 border-t-4 border-t-gold">
+          <h4 class="font-serif text-lg font-bold text-navy mb-2">Presión de un Gas</h4>
+          <p class="text-xs text-slate-600 mb-3">Número e intensidad de choques de las partículas contra las paredes por unidad de superficie.</p>
+          <div class="bg-gold-soft rounded-lg p-3 text-center text-sm font-bold text-amber-900 border border-gold/30">
+            1 atm = 101 325 Pa = 760 mmHg
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">A menor volumen → más choques → <strong>mayor presión</strong>.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 border-t-4 border-t-forest">
+          <h4 class="font-serif text-lg font-bold text-navy mb-2">Secreto de las Gráficas</h4>
+          <p class="text-xs text-slate-600 mb-2">En una curva de cambio de estado:</p>
+          <ul class="text-xs text-slate-700 space-y-1.5">
+            <li>• <strong>Tramo inclinado:</strong> 1 solo estado (S, L o G).</li>
+            <li>• <strong>Tramo horizontal (meseta):</strong> <strong>2 estados</strong> coexistiendo a temperatura constante (el calor rompe enlaces).</li>
+            <li>• Agua pura: <strong>Fusión 0 °C</strong> · <strong>Ebullición 100 °C</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- FLASHCARDS DE MEMORIZACIÓN -->
+      <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gold bg-gold-soft px-2.5 py-0.5 rounded-full border border-gold/30">Entrenamiento de Memoria</span>
+            <h3 class="font-serif text-xl font-bold text-navy mt-1">Flashcards Interactivas (Haz clic para girar)</h3>
+          </div>
+          <span class="text-xs text-slate-500">8 conceptos clave que siempre caen en examen</span>
+        </div>
+
+        <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Botones rápidos -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button onclick="switchTab('sec1')" class="px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm shadow-md transition-all">
+          Empezar Práctica 1: Estados y Cambios →
+        </button>
+        <button onclick="switchTab('exam')" class="px-6 py-3 rounded-xl bg-gold hover:bg-amber-600 text-white font-semibold text-sm shadow-md transition-all">
+          🎓 Ir al Examen Final (1h 30m)
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- PESTAÑAS DE PRÁCTICA (RENDERIZADAS DINÁMICAMENTE POR JS)   -->
+    <!-- ========================================================== -->
+    <section id="panel-sec1" class="tab-panel space-y-6"></section>
+    <section id="panel-sec2" class="tab-panel space-y-6"></section>
+    <section id="panel-sec3" class="tab-panel space-y-6"></section>
+
+    <!-- ========================================================== -->
+    <!-- PESTAÑA 4: EXAMEN FINAL (15 PREGUNTAS · 1 HORA Y MEDIA)    -->
+    <!-- ========================================================== -->
+    <section id="panel-exam" class="tab-panel space-y-6"></section>
+
+  </main>
+
+  <!-- ==================== PIE DE PÁGINA ==================== -->
+  <footer class="border-t border-borderWarm bg-white/80 py-5 mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-3">
+        <div class="bg-navy rounded-lg p-1.5 shadow-soft border border-gold/40 shrink-0">
+          <img
+            src="Logo.png"
+            alt="Wisdom Corner Academy Logo"
+            class="h-8 w-auto object-contain"
+            onerror="this.onerror=null; this.src='https://placehold.co/40x40/1B365D/E3C565?text=WC';"
+          />
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-serif font-bold text-navy text-sm">Wisdom Corner Academy</span>
+          <span>·</span>
+          <span>Física y Química · Estados de Agregación y Teoría Cinética</span>
+        </div>
+      </div>
+      <div>60 actividades de práctica + Examen Final de 15 preguntas (90 min)</div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL DE REINICIO ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-dark/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-borderWarm shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gold-soft text-amber-700 flex items-center justify-center text-lg font-bold">↺</div>
+        <div>
+          <h3 class="font-serif text-lg font-bold text-navy">¿Reiniciar esta sección?</h3>
+          <p class="text-xs text-slate-500">Se borrarán tus respuestas y la corrección actual de esta pestaña.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl border border-borderWarm text-slate-600 hover:bg-parchment text-sm font-semibold transition">Cancelar</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. UTILIDADES DE NORMALIZACIÓN
+       ========================================================================= */
+    function normalizeText(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // Quitar tildes para comparación flexible
+        .toLowerCase()
+        .replace(/°c|ºc|k\b|pa\b|atm\b/g, ' ')
+        .replace(/,/g, '.')
+        .replace(/[?!;:"()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isMatchAny(userVal, acceptedArray) {
+      const normUser = normalizeText(userVal);
+      if (!normUser) return false;
+      return acceptedArray.some(acc => normalizeText(acc) === normUser);
+    }
+
+    function checkKeywords(userVal, requiredGroups, minGroups) {
+      const norm = normalizeText(userVal);
+      if (!norm) return false;
+      let matched = 0;
+      requiredGroups.forEach(group => {
+        if (group.some(kw => norm.includes(normalizeText(kw)))) matched++;
+      });
+      return matched >= minGroups;
+    }
+
+    /* =========================================================================
+       2. FLASHCARDS DE MEMORIZACIÓN (PESTAÑA GUÍA)
+       ========================================================================= */
+    const FLASHCARDS = [
+      { front: 'Evaporación vs. Ebullición', back: 'Evaporación: cualquier temperatura, lenta y solo en la superficie.\nEbullición: temperatura fija, rápida y en toda la masa (burbujas).' },
+      { front: 'Sublimación vs. Sublimación inversa', back: 'Sublimación: sólido → gas (progresivo, calentar).\nSublimación inversa (deposición): gas → sólido (regresivo, enfriar).' },
+      { front: 'Cero Absoluto', back: '0 K = −273 °C. Es la temperatura mínima posible; las partículas detienen por completo su movimiento (energía cinética nula).' },
+      { front: '¿Qué es la Presión de un gas?', back: 'El número e intensidad de los choques de las partículas contra las paredes del recipiente por unidad de superficie. Unidad S.I.: Pascal (Pa).' },
+      { front: '1 atm en Pa y mmHg', back: '1 atm = 101 325 Pa = 760 mmHg.' },
+      { front: '¿Por qué no sube la temperatura en un cambio de estado?', back: 'Porque todo el calor absorbido se emplea en romper las fuerzas de atracción entre partículas en vez de acelerar su movimiento.' },
+      { front: '¿Cuáles son los 3 postulados de la TCM?', back: '1) Partículas diminutas.\n2) Se atraen mediante fuerzas de cohesión.\n3) Están en movimiento continuo (más rápido a mayor temperatura).' },
+      { front: '¿Qué pasa en el Everest con el punto de ebullición?', back: 'Al haber menor presión atmosférica, las partículas escapan más fácil y el agua hierve a unos ~70 °C.' }
+    ];
+
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcards-grid');
+      if (!grid) return;
+      grid.innerHTML = FLASHCARDS.map((fc, i) => `
+        <div class="flashcard h-44" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front rounded-xl border-2 border-navy/15 bg-navy text-white p-4 flex flex-col items-center justify-center text-center shadow-soft">
+              <span class="text-[10px] uppercase tracking-widest text-gold-light font-bold mb-1.5">Concepto ${i + 1}</span>
+              <p class="font-serif font-bold text-base leading-snug">${fc.front}</p>
+              <span class="text-[10px] text-slate-300 mt-3">Pulsa para ver respuesta ↻</span>
+            </div>
+            <div class="flashcard-back rounded-xl border-2 border-gold bg-gold-soft/90 text-ink p-4 flex flex-col items-center justify-center text-center shadow-soft overflow-y-auto">
+              <p class="text-xs leading-relaxed whitespace-pre-line font-medium">${fc.back}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       3. BANCO DE 60 ACTIVIDADES DE PRÁCTICA (3 SECCIONES × 20 EJERCICIOS)
+       ========================================================================= */
+    const SECTIONS_DATA = {
+      /* ---------------- SECCIÓN 1: ESTADOS Y CAMBIOS (20) ---------------- */
+      sec1: {
+        id: 'sec1',
+        title: 'Sección 1: Estados de Agregación y Cambios de Estado',
+        subtitle: '20 actividades variadas para memorizar propiedades macroscópicas, cambios progresivos/regresivos y la diferencia entre evaporación y ebullición.',
+        accent: 'navy',
+        blocks: [
+          {
+            id: 's1-block-a',
+            type: 'fill',
+            letter: 'Bloque A',
+            title: 'Rellenar huecos (Ejercicios 1 al 6)',
+            instruction: 'Completa cada afirmación con el término científico correcto.',
+            items: [
+              { num: 1, parts: ['El cuarto estado de la materia, presente en las estrellas, los rayos y los tubos de neón, es el ', '.'], gaps: [{ accepted: ['plasma'], display: 'plasma', width: 'w-36' }], explanation: 'El plasma es un gas ionizado con cargas eléctricas libres.' },
+              { num: 2, parts: ['Los líquidos y los gases pueden fluir; por eso reciben el nombre de ', '.'], gaps: [{ accepted: ['fluidos', 'fluido'], display: 'fluidos', width: 'w-36' }], explanation: 'Sólidos no fluyen; líquidos y gases son fluidos.' },
+              { num: 3, parts: ['El paso directo de sólido a gas (como el hielo seco) se llama ', '.'], gaps: [{ accepted: ['sublimacion'], display: 'sublimación', width: 'w-40' }], explanation: 'La sublimación es un cambio progresivo directo de sólido a gas.' },
+              { num: 4, parts: ['El paso de gas a líquido (como el vapor en el espejo del baño) se denomina ', '.'], gaps: [{ accepted: ['condensacion'], display: 'condensación', width: 'w-44' }], explanation: 'La condensación es un cambio regresivo (exotérmico).' },
+              { num: 5, parts: ['La ', ' ocurre a cualquier temperatura, de forma lenta y solo en la superficie del líquido.'], gaps: [{ accepted: ['evaporacion'], display: 'evaporación', width: 'w-40' }], explanation: 'La evaporación sucede solo en la superficie (ej. ropa tendida).' },
+              { num: 6, parts: ['La ', ' ocurre a una temperatura fija y en toda la masa del líquido, formando burbujas.'], gaps: [{ accepted: ['ebullicion'], display: 'ebullición', width: 'w-40' }], explanation: 'La ebullición ocurre a la temperatura del punto de ebullición (100 °C para el agua).' }
+            ]
+          },
+          {
+            id: 's1-block-b',
+            type: 'match',
+            letter: 'Bloque B',
+            title: 'Unir con flechas: Cambios de Estado (Ejercicios 7 al 12)',
+            instruction: 'Haz clic en un cambio de estado de la izquierda y únelo con su transformación correcta a la derecha.',
+            pairs: [
+              { num: 7, leftId: 's1l7', left: 'Fusión (Progresivo)', rightId: 's1r1', right: 'Sólido → Líquido', explanation: 'Se absorbe calor para pasar de sólido a líquido.' },
+              { num: 8, leftId: 's1l8', left: 'Solidificación (Regresivo)', rightId: 's1r2', right: 'Líquido → Sólido', explanation: 'Se libera calor al enfriar un líquido hasta solidificarse.' },
+              { num: 9, leftId: 's1l9', left: 'Vaporización (Progresivo)', rightId: 's1r3', right: 'Líquido → Gas', explanation: 'Puede ocurrir por evaporación o por ebullición.' },
+              { num: 10, leftId: 's1l10', left: 'Condensación (Regresivo)', rightId: 's1r4', right: 'Gas → Líquido', explanation: 'Al enfriarse, el gas libera calor y pasa a líquido.' },
+              { num: 11, leftId: 's1l11', left: 'Sublimación (Progresivo)', rightId: 's1r5', right: 'Sólido → Gas (directo)', explanation: 'Sin pasar por estado líquido (ej. hielo seco).' },
+              { num: 12, leftId: 's1l12', left: 'Sublimación inversa (Deposición)', rightId: 's1r6', right: 'Gas → Sólido (directo)', explanation: 'Sin pasar por estado líquido (ej. escarcha).' }
+            ],
+            rightOrder: ['s1r4', 's1r6', 's1r1', 's1r5', 's1r2', 's1r3']
+          },
+          {
+            id: 's1-block-c',
+            type: 'mcq',
+            letter: 'Bloque C',
+            title: 'Test rápido de propiedades (Ejercicios 13 al 16)',
+            instruction: 'Selecciona la opción correcta en cada pregunta.',
+            items: [
+              { num: 13, question: '¿Qué estado(s) tienen volumen constante?', options: ['Solo sólidos', 'Sólidos y líquidos', 'Líquidos y gases', 'Solo gases'], correct: 1, explanation: 'Los sólidos y los líquidos mantienen un volumen constante; los gases ocupan todo el espacio disponible.' },
+              { num: 14, question: '¿Cuál de estos cambios es endotérmico (absorbe calor)?', options: ['Condensación', 'Solidificación', 'Sublimación', 'Deposición'], correct: 2, explanation: 'Los cambios progresivos (fusión, vaporización y sublimación) son endotérmicos.' },
+              { num: 15, question: '¿Cambia la naturaleza química del agua (H₂O) al derretirse un cubito de hielo?', options: ['Sí, se convierte en otro compuesto', 'No, sigue siendo H₂O', 'Solo si hierve a 100 °C', 'Depende de la presión'], correct: 1, explanation: 'Un cambio de estado es un proceso físico; las moléculas siguen siendo exactamente las mismas.' },
+              { num: 16, question: '¿Por qué se dejan juntas o separaciones entre los raíles del tren?', options: ['Para que no se oxiden', 'Porque los sólidos se dilatan con el calor', 'Para reducir el ruido', 'Porque los sólidos fluyen en verano'], correct: 1, explanation: 'Los sólidos pueden dilatarse ligeramente al subir la temperatura; las juntas evitan deformaciones.' }
+            ]
+          },
+          {
+            id: 's1-block-d',
+            type: 'build',
+            letter: 'Bloque D',
+            title: 'Ordena la frase científica (Ejercicios 17 al 20)',
+            instruction: 'Haz clic en las fichas de palabras para reconstruir las definiciones clave.',
+            items: [
+              { num: 17, words: ['sin', 'cambia', 'sustancia.', 'de', 'físico', 'la', 'Un', 'estado', 'es', 'proceso', 'un', 'cambio'], accepted: ['Un cambio de estado es un proceso fisico sin cambiar la sustancia', 'Un cambio de estado es un proceso fisico cambia sin la sustancia'], display: 'Un cambio de estado es un proceso físico (sin cambiar la naturaleza química).', specialSkipOrder: false, wordsClean: ['sustancia.', 'de', 'físico', 'un', 'cambio', 'estado', 'es', 'la', 'alterar', 'sin'], acceptedClean: ['un cambio de estado es un proceso fisico sin alterar la sustancia'], explanation: 'Los cambios de estado alteran la ordenación física de las partículas, pero no la composición química.' },
+              { num: 18, words: ['forma', 'tienen', 'propia.', 'Los', 'ni', 'gases', 'volumen', 'no'], accepted: ['Los gases no tienen forma ni volumen propia', 'Los gases no tienen forma ni volumen propio'], display: 'Los gases no tienen forma ni volumen propio.', explanation: 'Los gases se expanden hasta ocupar todo el recipiente disponible.' },
+              { num: 19, words: ['la', 'superficie.', 'solo', 'en', 'ocurre', 'La', 'evaporación'], accepted: ['La evaporacion ocurre solo en la superficie'], display: 'La evaporación ocurre solo en la superficie.', explanation: 'A diferencia de la ebullición, que ocurre en toda la masa del líquido.' },
+              { num: 20, words: ['calor.', 'al', 'cambios', 'Los', 'exotérmicos', 'liberan', 'enfriarse'], accepted: ['Los cambios exotermicos liberan calor al enfriarse'], display: 'Los cambios exotérmicos liberan calor al enfriarse.', explanation: 'Solidificación, condensación y sublimación inversa son cambios regresivos/exotérmicos.' }
+            ].map(it => it.wordsClean ? { num: it.num, words: ['estado', 'es', 'alterar', 'sin', 'Un', 'la', 'sustancia.', 'de', 'cambio', 'un', 'proceso', 'físico'], accepted: ['Un cambio de estado es un proceso fisico sin alterar la sustancia'], display: 'Un cambio de estado es un proceso físico sin alterar la sustancia.', explanation: it.explanation } : it)
+          }
+        ]
+      },
+
+      /* ---------------- SECCIÓN 2: TEORÍA CINÉTICA, T Y P (20) ---------------- */
+      sec2: {
+        id: 'sec2',
+        title: 'Sección 2: Teoría Cinética (TCM), Temperatura y Presión',
+        subtitle: '20 actividades para dominar los postulados de la TCM, conversiones Kelvin–Celsius y cálculos de presión.',
+        accent: 'gold',
+        blocks: [
+          {
+            id: 's2-block-a',
+            type: 'fill',
+            letter: 'Bloque A',
+            title: 'Cálculos de conversión de Temperatura (Ejercicios 1 al 8)',
+            instruction: 'Recuerda: <strong>T (K) = T (°C) + 273</strong> y <strong>T (°C) = T (K) − 273</strong>. Escribe solo el número.',
+            items: [
+              { num: 1, parts: ['0 °C equivalen a ', ' K.'], gaps: [{ accepted: ['273'], display: '273', width: 'w-24' }], explanation: 'T(K) = 0 + 273 = 273 K (punto de fusión del agua).' },
+              { num: 2, parts: ['37 °C equivalen a ', ' K.'], gaps: [{ accepted: ['310'], display: '310', width: 'w-24' }], explanation: 'T(K) = 37 + 273 = 310 K.' },
+              { num: 3, parts: ['−40 °C equivalen a ', ' K.'], gaps: [{ accepted: ['233'], display: '233', width: 'w-24' }], explanation: 'T(K) = −40 + 273 = 233 K.' },
+              { num: 4, parts: ['−273 °C equivalen a ', ' K (Cero absoluto).'], gaps: [{ accepted: ['0'], display: '0', width: 'w-24' }], explanation: 'T(K) = −273 + 273 = 0 K.' },
+              { num: 5, parts: ['300 K equivalen a ', ' °C.'], gaps: [{ accepted: ['27'], display: '27', width: 'w-24' }], explanation: 'T(°C) = 300 − 273 = 27 °C.' },
+              { num: 6, parts: ['373 K equivalen a ', ' °C (ebullición del agua).'], gaps: [{ accepted: ['100'], display: '100', width: 'w-24' }], explanation: 'T(°C) = 373 − 273 = 100 °C.' },
+              { num: 7, parts: ['150 K equivalen a ', ' °C.'], gaps: [{ accepted: ['-123', '−123'], display: '−123', width: 'w-24' }], explanation: 'T(°C) = 150 − 273 = −123 °C.' },
+              { num: 8, parts: ['200 K equivalen a ', ' °C.'], gaps: [{ accepted: ['-73', '−73'], display: '−73', width: 'w-24' }], explanation: 'T(°C) = 200 − 273 = −73 °C.' }
+            ]
+          },
+          {
+            id: 's2-block-b',
+            type: 'fill',
+            letter: 'Bloque B',
+            title: 'Conversiones de Presión en Pascales (Ejercicios 9 al 11)',
+            instruction: 'Recuerda: <strong>1 atm = 101 325 Pa</strong>. Escribe el resultado numérico.',
+            items: [
+              { num: 9, parts: ['0,5 atm equivalen a ', ' Pa.'], gaps: [{ accepted: ['50662.5', '50 662.5', '50662,5', '50 662,5'], display: '50 662,5', width: 'w-32' }], explanation: '0,5 × 101 325 = 50 662,5 Pa.' },
+              { num: 10, parts: ['2,5 atm equivalen a ', ' Pa.'], gaps: [{ accepted: ['253312.5', '253 312.5', '253312,5', '253 312,5'], display: '253 312,5', width: 'w-32' }], explanation: '2,5 × 101 325 = 253 312,5 Pa.' },
+              { num: 11, parts: ['3 atm equivalen a ', ' Pa.'], gaps: [{ accepted: ['303975', '303 975'], display: '303 975', width: 'w-32' }], explanation: '3 × 101 325 = 303 975 Pa.' }
+            ]
+          },
+          {
+            id: 's2-block-c',
+            type: 'match',
+            letter: 'Bloque C',
+            title: 'Unir con flechas: Teoría Cinética (Ejercicios 12 al 16)',
+            instruction: 'Relaciona cada concepto de la izquierda con su explicación microscópica.',
+            pairs: [
+              { num: 12, leftId: 's2l12', left: 'Postulado 1 (TCM)', rightId: 's2r1', right: 'La materia está formada por partículas diminutas.', explanation: 'Átomos, moléculas o iones extremadamente pequeños.' },
+              { num: 13, leftId: 's2l13', left: 'Postulado 2 (TCM)', rightId: 's2r2', right: 'Las partículas se atraen con fuerzas de cohesión.', explanation: 'Estas fuerzas son muy fuertes en sólidos y casi nulas en gases.' },
+              { num: 14, leftId: 's2l14', left: 'Postulado 3 (TCM)', rightId: 's2r3', right: 'Movimiento continuo; más rápido a mayor temperatura.', explanation: 'El movimiento es aleatorio y en línea recta hasta chocar.' },
+              { num: 15, leftId: 's2l15', left: 'Temperatura', rightId: 's2r4', right: 'Mide la energía cinética media de las partículas.', explanation: 'Su unidad en el S.I. es el Kelvin (K).' },
+              { num: 16, leftId: 's2l16', left: 'Presión de un gas', rightId: 's2r5', right: 'Choques contra las paredes por unidad de superficie.', explanation: 'Su unidad en el S.I. es el Pascal (Pa).' }
+            ],
+            rightOrder: ['s2r4', 's2r1', 's2r5', 's2r2', 's2r3']
+          },
+          {
+            id: 's2-block-d',
+            type: 'mcq',
+            letter: 'Bloque D',
+            title: 'Razonamiento Cinético (Ejercicios 17 al 20)',
+            instruction: 'Elige la explicación física correcta.',
+            items: [
+              { num: 17, question: 'Si comprimimos el aire en una jeringuilla de 60 mL a 20 mL a temperatura constante:', options: ['La presión baja a la mitad', 'La presión se triplica', 'La presión no cambia', 'El aire se congela'], correct: 1, explanation: 'Al reducir el volumen a la tercera parte, las partículas chocan el triple de veces contra las paredes.' },
+              { num: 18, question: '¿Por qué sube la presión de las ruedas del coche en verano?', options: ['Porque entra más aire solo', 'Porque las partículas se mueven más rápido y chocan más fuerte', 'Porque la goma se enfría', 'Porque baja la temperatura interior'], correct: 1, explanation: 'En un volumen casi fijo, mayor temperatura implica mayor agitación y choques más intensos.' },
+              { num: 19, question: '¿Por qué el agua hierve a ~70 °C en la cima del Everest?', options: ['Hace más frío', 'La presión atmosférica es mucho menor', 'Hay menos oxígeno', 'La gravedad es cero'], correct: 1, explanation: 'Con menor presión exterior, las partículas necesitan menos energía para escapar al aire.' },
+              { num: 20, question: '¿Cuál es la unidad de presión en el Sistema Internacional (S.I.)?', options: ['Atmósfera (atm)', 'Milímetro de mercurio (mmHg)', 'Pascal (Pa)', 'Kelvin (K)'], correct: 2, explanation: 'La unidad de presión en el S.I. es el Pascal (Pa).' }
+            ]
+          }
+        ]
+      },
+
+      /* ---------------- SECCIÓN 3: GRÁFICAS Y RETOS (20) ---------------- */
+      sec3: {
+        id: 'sec3',
+        title: 'Sección 3: Gráficas de Cambio de Estado y Retos de Examen',
+        subtitle: '20 actividades prácticas para interpretar curvas de calentamiento y enfriamiento sin fallos.',
+        accent: 'forest',
+        blocks: [
+          {
+            id: 's3-block-graph',
+            type: 'custom-graph-info',
+            letter: 'Referencia Visual',
+            title: 'Gráfica de Calentamiento del Agua Pura (para los Ejercicios 1 al 8)'
+          },
+          {
+            id: 's3-block-a',
+            type: 'fill',
+            letter: 'Bloque A',
+            title: 'Lectura de la Gráfica del Agua (Ejercicios 1 al 8)',
+            instruction: 'Observa la gráfica superior e indica el estado físico o temperatura correspondiente.',
+            items: [
+              { num: 1, parts: ['A −10 °C, el agua se encuentra en estado ', '.'], gaps: [{ accepted: ['solido'], display: 'sólido', width: 'w-32' }], explanation: 'Por debajo de 0 °C el agua pura es hielo (sólido).' },
+              { num: 2, parts: ['En el primer tramo horizontal (0 °C) ocurre la ', '.'], gaps: [{ accepted: ['fusion'], display: 'fusión', width: 'w-32' }], explanation: 'Coexisten sólido y líquido mientras se rompen los enlaces rígidos.' },
+              { num: 3, parts: ['A 0 °C (durante la meseta plana) coexisten sólido y ', '.'], gaps: [{ accepted: ['liquido'], display: 'líquido', width: 'w-32' }], explanation: 'En todo tramo horizontal coexisten dos estados.' },
+              { num: 4, parts: ['A 60 °C, el agua se encuentra en estado ', '.'], gaps: [{ accepted: ['liquido'], display: 'líquido', width: 'w-32' }], explanation: 'Entre 0 °C y 100 °C el agua está en fase líquida.' },
+              { num: 5, parts: ['En el segundo tramo horizontal (100 °C) ocurre la ', '.'], gaps: [{ accepted: ['ebullicion', 'vaporizacion'], display: 'ebullición', width: 'w-36' }], explanation: 'El agua líquida pasa a gas a 100 °C.' },
+              { num: 6, parts: ['A 115 °C, el agua se encuentra en estado ', '.'], gaps: [{ accepted: ['gas', 'gaseoso', 'vapor'], display: 'gas', width: 'w-32' }], explanation: 'Por encima de 100 °C solo hay vapor de agua (gas).' },
+              { num: 7, parts: ['En los tramos inclinados de la gráfica siempre hay ', ' solo estado físico.'], gaps: [{ accepted: ['1', 'un'], display: '1', width: 'w-20' }], explanation: 'Tramos inclinados = 1 estado; tramos planos = 2 estados.' },
+              { num: 8, parts: ['Durante un cambio de estado, la temperatura permanece ', '.'], gaps: [{ accepted: ['constante', 'fija', 'igual'], display: 'constante', width: 'w-36' }], explanation: 'El calor se usa para romper fuerzas de atracción, no para subir la T.' }
+            ]
+          },
+          {
+            id: 's3-block-b',
+            type: 'fill',
+            letter: 'Bloque B',
+            title: 'Sustancias Desconocidas (Ejercicios 9 al 14)',
+            instruction: 'Analiza: <em>«Calentamos una sustancia pura desde −30 °C hasta 150 °C. Presenta dos tramos horizontales: el primero a −10 °C y el segundo a 115 °C.»</em>',
+            items: [
+              { num: 9, parts: ['¿Se trata de agua pura? (sí / no): ', '.'], gaps: [{ accepted: ['no'], display: 'No', width: 'w-24' }], explanation: 'El agua pura funde a 0 °C y hierve a 100 °C.' },
+              { num: 10, parts: ['Su punto de fusión es ', ' °C.'], gaps: [{ accepted: ['-10', '−10'], display: '−10', width: 'w-24' }], explanation: 'El primer tramo horizontal en una curva de calentamiento es la fusión.' },
+              { num: 11, parts: ['Su punto de ebullición es ', ' °C.'], gaps: [{ accepted: ['115'], display: '115', width: 'w-24' }], explanation: 'El segundo tramo horizontal es la ebullición.' },
+              { num: 12, parts: ['A temperatura ambiente (25 °C), esta sustancia está en estado ', '.'], gaps: [{ accepted: ['liquido'], display: 'líquido', width: 'w-32' }], explanation: 'Como 25 °C está entre −10 °C y 115 °C, es un líquido.' },
+              { num: 13, parts: ['A −25 °C se encuentra en estado ', '.'], gaps: [{ accepted: ['solido'], display: 'sólido', width: 'w-32' }], explanation: 'Por debajo de su punto de fusión (−10 °C) es sólido.' },
+              { num: 14, parts: ['A 140 °C se encuentra en estado ', '.'], gaps: [{ accepted: ['gas', 'gaseoso'], display: 'gas', width: 'w-32' }], explanation: 'Por encima de su punto de ebullición (115 °C) es gas.' }
+            ]
+          },
+          {
+            id: 's3-block-c',
+            type: 'mcq',
+            letter: 'Bloque C',
+            title: 'Curva de Enfriamiento (Ejercicios 15 al 20)',
+            instruction: '<em>«Una gráfica de enfriamiento empieza a 95 °C y baja hasta 10 °C, con mesetas horizontales a 78 °C y a 20 °C.»</em>',
+            items: [
+              { num: 15, question: 'Como la gráfica desciende, se trata de una curva:', options: ['Progresiva (calentamiento)', 'Regresiva (enfriamiento)', 'Endotérmica', 'Iónica'], correct: 1, explanation: 'Si la gráfica baja, es una curva de enfriamiento (regresiva).' },
+              { num: 16, question: '¿Qué cambio de estado ocurre en la meseta de 78 °C?', options: ['Fusión', 'Ebullición', 'Condensación (gas → líquido)', 'Solidificación'], correct: 2, explanation: 'Al enfriar un gas, el primer tramo horizontal es la condensación.' },
+              { num: 17, question: '¿Qué cambio de estado ocurre en la meseta de 20 °C?', options: ['Fusión', 'Solidificación (líquido → sólido)', 'Sublimación', 'Evaporación'], correct: 1, explanation: 'Al seguir enfriando un líquido, el segundo tramo plano es la solidificación.' },
+              { num: 18, question: 'A 85 °C la sustancia está en estado:', options: ['Sólido', 'Líquido', 'Gas', 'Sólido + Líquido'], correct: 2, explanation: '85 °C está por encima de 78 °C.' },
+              { num: 19, question: 'A 50 °C la sustancia está en estado:', options: ['Sólido', 'Líquido', 'Gas', 'Líquido + Gas'], correct: 1, explanation: '50 °C está entre 78 °C y 20 °C.' },
+              { num: 20, question: '¿Por qué la temperatura del agua hirviendo sigue clavada en 100 °C aunque subamos el fuego?', options: ['El termómetro está roto', 'Todo el calor rompe fuerzas de atracción entre partículas', 'El agua deja de absorber calor', 'Porque se evapora solo la superficie'], correct: 1, explanation: 'La energía se invierte en el cambio de estado, no en aumentar la energía cinética media.' }
+            ]
+          }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       4. ESTADO DE LA APLICACIÓN Y TEMPORIZADOR DE EXAMEN
+       ========================================================================= */
+    const appState = {
+      activeTab: 'theory',
+      scores: { sec1: null, sec2: null, sec3: null },
+      matches: {},
+      builds: {},
+      mcq: {},
+      pendingResetSection: null,
+      // Examen
+      examTimerInterval: null,
+      examSecondsLeft: 90 * 60, // 1 hora y media (5400 seg)
+      examStarted: false,
+      examSubmitted: false,
+      // Puntos de la gráfica interactiva del examen (Q14)
+      examGraphPoints: []
+    };
+
+    const resizeObservers = [];
+
+    /* =========================================================================
+       5. RENDERIZADO DE SECCIONES DE PRÁCTICA (1, 2 Y 3)
+       ========================================================================= */
+    function renderSection(sectionId) {
+      const sec = SECTIONS_DATA[sectionId];
+      const container = document.getElementById(`panel-${sectionId}`);
+      if (!sec || !container) return;
+
+      const accentBorder =
+        sec.accent === 'gold' ? 'border-t-gold' : sec.accent === 'forest' ? 'border-t-forest' : 'border-t-navy';
+
+      let html = `
+        <div class="bg-white rounded-2xl border border-borderWarm border-t-4 ${accentBorder} shadow-card p-5 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">${sec.title}</h2>
+              <p class="text-sm text-slate-600 mt-1">${sec.subtitle}</p>
+            </div>
+            <div class="inline-flex items-center gap-2 self-start sm:self-center px-3.5 py-1.5 rounded-full bg-parchment border border-borderWarm text-xs font-bold text-navy shrink-0">
+              <span>📝</span><span>20 ejercicios</span>
+            </div>
+          </div>
+          <div id="summary-${sectionId}" class="hidden mt-5"></div>
+        </div>
+      `;
+
+      sec.blocks.forEach(block => { html += renderBlock(sectionId, block); });
+
+      html += `
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-sm text-slate-600 text-center sm:text-left">
+            <strong class="text-navy">¿Has terminado los 20 ejercicios?</strong> Pulsa para corregir y ver explicaciones.
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+            <button type="button" onclick="openResetModal('${sectionId}')" class="px-4 py-2.5 rounded-xl border border-borderWarm bg-parchment hover:bg-cream text-slate-700 font-semibold text-sm transition">↺ Reiniciar sección</button>
+            <button type="button" onclick="gradeSection('${sectionId}')" class="px-6 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm shadow-md transition">✓ Corregir esta sección</button>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      sec.blocks.forEach(block => {
+        if (block.type === 'match') initMatchBlock(block);
+        if (block.type === 'build') {
+          block.items.forEach(item => {
+            appState.builds[`${sectionId}-build-${item.num}`] = { placed: [] };
+            renderBuildExercise(sectionId, item);
+          });
+        }
+      });
+    }
+
+    function renderBlock(sectionId, block) {
+      let bodyHtml = '';
+
+      if (block.type === 'custom-graph-info') {
+        bodyHtml = `
+          <div class="bg-parchment rounded-xl border border-borderWarm p-4 overflow-x-auto">
+            <svg viewBox="0 0 640 250" class="w-full max-w-2xl mx-auto h-auto">
+              <!-- Ejes -->
+              <line x1="70" y1="210" x2="600" y2="210" stroke="#1E293B" stroke-width="2.5"/>
+              <line x1="70" y1="210" x2="70" y2="20" stroke="#1E293B" stroke-width="2.5"/>
+              <!-- Guías -->
+              <line x1="70" y1="165" x2="250" y2="165" stroke="#94A3B8" stroke-dasharray="5,4"/>
+              <line x1="70" y1="65" x2="500" y2="65" stroke="#94A3B8" stroke-dasharray="5,4"/>
+              <!-- Etiquetas Eje Y -->
+              <text x="60" y="205" text-anchor="end" font-size="12" fill="#475569" font-weight="600">−20 °C</text>
+              <text x="60" y="169" text-anchor="end" font-size="12" fill="#1B365D" font-weight="bold">0 °C</text>
+              <text x="60" y="69" text-anchor="end" font-size="12" fill="#DC2626" font-weight="bold">100 °C</text>
+              <text x="20" y="120" text-anchor="middle" font-size="12" fill="#1E293B" font-weight="bold" transform="rotate(-90 20 120)">Temperatura (°C)</text>
+              <text x="335" y="238" text-anchor="middle" font-size="12" fill="#1E293B" font-weight="bold">Tiempo de calentamiento (min)</text>
+              <!-- Curva -->
+              <polyline points="75,198 130,165 250,165 360,65 500,65 580,28" fill="none" stroke="#1B365D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+              <!-- Etiquetas tramos -->
+              <text x="95" y="182" font-size="11" fill="#1B365D" font-weight="bold">Sólido</text>
+              <rect x="148" y="138" width="84" height="20" rx="5" fill="#DBEAFE"/>
+              <text x="190" y="152" text-anchor="middle" font-size="11" fill="#1E40AF" font-weight="bold">Fusión (0 °C)</text>
+              <text x="285" y="120" font-size="11" fill="#2D5A4C" font-weight="bold">Líquido</text>
+              <rect x="372" y="38" width="116" height="20" rx="5" fill="#FEE2E2"/>
+              <text x="430" y="52" text-anchor="middle" font-size="11" fill="#991B1B" font-weight="bold">Ebullición (100 °C)</text>
+              <text x="530" y="42" font-size="11" fill="#B45309" font-weight="bold">Gas</text>
+            </svg>
+          </div>
+        `;
+      } else if (block.type === 'fill') {
+        bodyHtml = `<div class="space-y-3.5">` + block.items.map(item => {
+          const exId = `${sectionId}-ex-${item.num}`;
+          let sentenceHtml = '';
+          item.parts.forEach((part, idx) => {
+            sentenceHtml += `<span>${part}</span>`;
+            if (idx < item.gaps.length) {
+              sentenceHtml += `<input type="text" id="${exId}-gap-${idx}" autocomplete="off" spellcheck="false" placeholder="..." class="gap-input inline-block ${item.gaps[idx].width || 'w-40'} mx-1 px-2.5 py-1 rounded-lg border-2 border-borderWarm bg-parchment/70 text-navy font-semibold text-sm align-baseline" />`;
+            }
+          });
+          return `
+            <div id="${exId}" class="exercise-card rounded-xl border border-borderWarm bg-white p-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-cream text-navy font-bold text-xs flex items-center justify-center shrink-0 border border-borderWarm">${item.num}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm sm:text-[15px] leading-8 text-ink">${sentenceHtml}</div>
+                  <div id="${exId}-feedback" class="hidden mt-2.5"></div>
+                </div>
+              </div>
+            </div>`;
+        }).join('') + `</div>`;
+      } else if (block.type === 'match') {
+        const rightMap = {};
+        block.pairs.forEach(p => { rightMap[p.rightId] = p; });
+        const orderedRight = block.rightOrder.map(id => rightMap[id]);
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 bg-parchment px-3.5 py-2 rounded-xl border border-borderWarm">
+              <span>💡 Haz clic en una tarjeta de la <strong>izquierda</strong> y luego en su pareja de la <strong>derecha</strong>.</span>
+              <button type="button" onclick="clearMatchBlock('${block.id}')" class="text-navy font-semibold hover:underline">Limpiar flechas</button>
+            </div>
+            <div id="match-wrap-${block.id}" class="relative py-1">
+              <svg id="match-svg-${block.id}" class="match-svg">
+                <defs>
+                  <marker id="arrow-pending-${block.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#C59B27" /></marker>
+                  <marker id="arrow-correct-${block.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A" /></marker>
+                  <marker id="arrow-wrong-${block.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" /></marker>
+                </defs>
+                <g id="match-lines-${block.id}"></g>
+              </svg>
+              <div class="grid grid-cols-2 gap-6 sm:gap-14 md:gap-20 relative z-20">
+                <div class="space-y-3">
+                  ${block.pairs.map(p => `
+                    <button type="button" id="left-${block.id}-${p.leftId}" data-block="${block.id}" data-left="${p.leftId}" onclick="handleMatchLeftClick('${block.id}', '${p.leftId}')"
+                      class="match-left-btn w-full text-left p-3 rounded-xl border-2 border-borderWarm bg-white hover:border-gold transition-all shadow-soft flex items-start gap-2.5">
+                      <span class="w-6 h-6 rounded-md bg-cream text-navy font-bold text-xs flex items-center justify-center shrink-0 border border-borderWarm">${p.num}</span>
+                      <span class="text-xs sm:text-sm font-medium text-ink">${p.left}</span>
+                    </button>`).join('')}
+                </div>
+                <div class="space-y-3">
+                  ${orderedRight.map((p, idx) => `
+                    <button type="button" id="right-${block.id}-${p.rightId}" data-block="${block.id}" data-right="${p.rightId}" onclick="handleMatchRightClick('${block.id}', '${p.rightId}')"
+                      class="match-right-btn w-full text-left p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 hover:border-navy transition-all shadow-soft flex items-start gap-2.5">
+                      <span class="w-6 h-6 rounded-md bg-white text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 border border-borderWarm">${String.fromCharCode(65 + idx)}</span>
+                      <span class="text-xs sm:text-sm text-ink">${p.right}</span>
+                    </button>`).join('')}
+                </div>
+              </div>
+            </div>
+            <div id="match-feedback-${block.id}" class="hidden space-y-2 pt-1"></div>
+          </div>`;
+      } else if (block.type === 'mcq') {
+        bodyHtml = `<div class="space-y-3.5">` + block.items.map(item => {
+          const exId = `${sectionId}-ex-${item.num}`;
+          return `
+            <div id="${exId}" class="exercise-card rounded-xl border border-borderWarm bg-white p-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-cream text-navy font-bold text-xs flex items-center justify-center shrink-0 border border-borderWarm">${item.num}</span>
+                <div class="flex-1 space-y-2.5">
+                  <p class="text-sm sm:text-[15px] font-semibold text-navy">${item.question}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${item.options.map((opt, idx) => `
+                      <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-borderWarm bg-parchment/50 hover:bg-gold-soft/40 cursor-pointer text-xs sm:text-sm">
+                        <input type="radio" name="${exId}-opt" value="${idx}" class="accent-navy" />
+                        <span>${opt}</span>
+                      </label>`).join('')}
+                  </div>
+                  <div id="${exId}-feedback" class="hidden"></div>
+                </div>
+              </div>
+            </div>`;
+        }).join('') + `</div>`;
+      } else if (block.type === 'build') {
+        bodyHtml = `<div class="space-y-3.5">` + block.items.map(item => {
+          const exId = `${sectionId}-ex-${item.num}`;
+          return `
+            <div id="${exId}" class="exercise-card rounded-xl border border-borderWarm bg-white p-4">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-cream text-navy font-bold text-xs flex items-center justify-center shrink-0 border border-borderWarm">${item.num}</span>
+                <div class="flex-1 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tu frase:</span>
+                    <button type="button" onclick="clearBuildExercise('${sectionId}', ${item.num})" class="text-xs font-semibold text-slate-500 hover:text-navy">Limpiar frase</button>
+                  </div>
+                  <div id="${sectionId}-build-zone-${item.num}" class="min-h-[46px] p-2 rounded-xl border-2 border-dashed border-borderWarm bg-parchment/70 flex flex-wrap gap-2 items-center"></div>
+                  <div id="${sectionId}-build-bank-${item.num}" class="flex flex-wrap gap-2"></div>
+                  <div id="${exId}-feedback" class="hidden"></div>
+                </div>
+              </div>
+            </div>`;
+        }).join('') + `</div>`;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-4">
+          <div class="border-b border-borderWarm pb-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gold bg-gold-soft px-2.5 py-0.5 rounded-full border border-gold/30">${block.letter}</span>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-navy mt-1.5">${block.title}</h3>
+            ${block.instruction ? `<p class="text-xs sm:text-sm text-slate-600 mt-1">${block.instruction}</p>` : ''}
+          </div>
+          ${bodyHtml}
+        </div>`;
+    }
+
+    /* =========================================================================
+       6. FLECHAS SVG Y WORD TILES
+       ========================================================================= */
+    function initMatchBlock(block) {
+      appState.matches[block.id] = { selectedLeft: null, links: {}, graded: false, results: {} };
+      const wrap = document.getElementById(`match-wrap-${block.id}`);
+      if (wrap && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => drawMatchLines(block.id));
+        ro.observe(wrap);
+        resizeObservers.push(ro);
+      }
+    }
+
+    function handleMatchLeftClick(blockId, leftId) {
+      const state = appState.matches[blockId];
+      if (!state) return;
+      state.selectedLeft = state.selectedLeft === leftId ? null : leftId;
+      state.graded = false;
+      updateMatchVisuals(blockId);
+    }
+
+    function handleMatchRightClick(blockId, rightId) {
+      const state = appState.matches[blockId];
+      if (!state) return;
+      if (state.selectedLeft) {
+        Object.keys(state.links).forEach(l => { if (state.links[l] === rightId) delete state.links[l]; });
+        state.links[state.selectedLeft] = rightId;
+        state.selectedLeft = null;
+        state.graded = false;
+        updateMatchVisuals(blockId);
+      } else {
+        const conn = Object.keys(state.links).find(l => state.links[l] === rightId);
+        if (conn) { delete state.links[conn]; state.graded = false; updateMatchVisuals(blockId); }
+      }
+    }
+
+    function clearMatchBlock(blockId) {
+      const state = appState.matches[blockId];
+      if (!state) return;
+      state.selectedLeft = null; state.links = {}; state.graded = false; state.results = {};
+      const fb = document.getElementById(`match-feedback-${blockId}`);
+      if (fb) { fb.innerHTML = ''; fb.classList.add('hidden'); }
+      updateMatchVisuals(blockId);
+    }
+
+    function updateMatchVisuals(blockId) {
+      const state = appState.matches[blockId];
+      const wrap = document.getElementById(`match-wrap-${blockId}`);
+      if (!state || !wrap) return;
+      const usedRights = new Set(Object.values(state.links));
+      wrap.querySelectorAll('.match-left-btn').forEach(btn => {
+        const lId = btn.dataset.left;
+        btn.classList.remove('border-gold', 'bg-gold-soft/70', 'ring-2', 'ring-gold/40', 'border-navy', 'bg-navy/5', 'border-green-500', 'bg-green-50', 'border-red-400', 'bg-red-50', 'border-borderWarm', 'bg-white');
+        if (state.graded) btn.classList.add(state.results[lId] ? 'border-green-500' : 'border-red-400', state.results[lId] ? 'bg-green-50' : 'bg-red-50');
+        else if (state.selectedLeft === lId) btn.classList.add('border-gold', 'bg-gold-soft/70', 'ring-2', 'ring-gold/40');
+        else if (state.links[lId]) btn.classList.add('border-navy', 'bg-navy/5');
+        else btn.classList.add('border-borderWarm', 'bg-white');
+      });
+      wrap.querySelectorAll('.match-right-btn').forEach(btn => {
+        const rId = btn.dataset.right;
+        btn.classList.remove('border-navy', 'bg-navy/5', 'border-borderWarm', 'bg-parchment/60', 'border-green-500', 'bg-green-50', 'border-red-400', 'bg-red-50');
+        if (state.graded) {
+          const l = Object.keys(state.links).find(k => state.links[k] === rId);
+          if (l) btn.classList.add(state.results[l] ? 'border-green-500' : 'border-red-400', state.results[l] ? 'bg-green-50' : 'bg-red-50');
+          else btn.classList.add('border-borderWarm', 'bg-parchment/60');
+        } else if (usedRights.has(rId)) btn.classList.add('border-navy', 'bg-navy/5');
+        else btn.classList.add('border-borderWarm', 'bg-parchment/60');
+      });
+      drawMatchLines(blockId);
+    }
+
+    function drawMatchLines(blockId) {
+      const state = appState.matches[blockId];
+      const wrap = document.getElementById(`match-wrap-${blockId}`);
+      const g = document.getElementById(`match-lines-${blockId}`);
+      if (!state || !wrap || !g) return;
+      const wr = wrap.getBoundingClientRect();
+      if (wr.width === 0) return;
+      g.innerHTML = '';
+      Object.entries(state.links).forEach(([lId, rId]) => {
+        const le = document.getElementById(`left-${blockId}-${lId}`);
+        const re = document.getElementById(`right-${blockId}-${rId}`);
+        if (!le || !re) return;
+        const lr = le.getBoundingClientRect(), rr = re.getBoundingClientRect();
+        const x1 = lr.right - wr.left, y1 = lr.top + lr.height/2 - wr.top;
+        const x2 = rr.left - wr.left - 3, y2 = rr.top + rr.height/2 - wr.top;
+        const dx = Math.max(24, (x2 - x1) * 0.45);
+        let color = '#C59B27', marker = `arrow-pending-${blockId}`;
+        if (state.graded) { color = state.results[lId] ? '#16A34A' : '#DC2626'; marker = state.results[lId] ? `arrow-correct-${blockId}` : `arrow-wrong-${blockId}`; }
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none'); path.setAttribute('stroke', color); path.setAttribute('stroke-width', '2.5');
+        path.setAttribute('marker-end', `url(#${marker})`);
+        g.appendChild(path);
+      });
+    }
+
+    function redrawAllMatches() { Object.keys(appState.matches).forEach(drawMatchLines); }
+
+    function findBuildItem(sectionId, num) {
+      for (const b of SECTIONS_DATA[sectionId].blocks) {
+        if (b.type === 'build') { const f = b.items.find(i => i.num === num); if (f) return f; }
+      }
+      return null;
+    }
+
+    function renderBuildExercise(sectionId, item) {
+      const state = appState.builds[`${sectionId}-build-${item.num}`];
+      const zone = document.getElementById(`${sectionId}-build-zone-${item.num}`);
+      const bank = document.getElementById(`${sectionId}-build-bank-${item.num}`);
+      if (!state || !zone || !bank) return;
+      zone.innerHTML = state.placed.length === 0
+        ? `<span class="text-xs text-slate-400 italic">Haz clic en las palabras de abajo...</span>`
+        : state.placed.map((wi, p) => `<button type="button" onclick="removeWordTile('${sectionId}', ${item.num}, ${p})" class="word-tile px-3 py-1.5 rounded-lg bg-navy text-white text-sm font-semibold">${item.words[wi]}</button>`).join('');
+      bank.innerHTML = item.words.map((w, i) => {
+        const used = state.placed.includes(i);
+        return `<button type="button" ${used ? 'disabled' : ''} onclick="addWordTile('${sectionId}', ${item.num}, ${i})" class="word-tile px-3 py-1.5 rounded-lg text-sm font-semibold border ${used ? 'bg-slate-100 text-slate-300 border-slate-200' : 'bg-white text-navy border-borderWarm hover:border-gold'}">${w}</button>`;
+      }).join('');
+    }
+    function addWordTile(s, n, wi) { const st = appState.builds[`${s}-build-${n}`]; if (st && !st.placed.includes(wi)) { st.placed.push(wi); renderBuildExercise(s, findBuildItem(s, n)); } }
+    function removeWordTile(s, n, p) { const st = appState.builds[`${s}-build-${n}`]; if (st) { st.placed.splice(p, 1); renderBuildExercise(s, findBuildItem(s, n)); } }
+    function clearBuildExercise(s, n) { const st = appState.builds[`${s}-build-${n}`]; if (st) { st.placed = []; renderBuildExercise(s, findBuildItem(s, n)); } }
+
+    /* =========================================================================
+       7. CORRECCIÓN DE SECCIONES DE PRÁCTICA
+       ========================================================================= */
+    function renderFeedbackBox(ok, ans, exp) {
+      if (ok) return `<div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-green-800 bg-green-50 border border-green-200 rounded-xl px-3 py-2"><span>✓ ¡Correcto!</span></div>`;
+      return `<div class="text-xs sm:text-sm bg-red-50 border border-red-200 rounded-xl p-3 space-y-1"><div class="text-red-800 font-semibold">✕ Correcta: <span class="underline">${ans}</span></div><div class="text-slate-700"><strong class="text-navy">Explicación:</strong> ${exp}</div></div>`;
+    }
+
+    function gradeSection(sectionId) {
+      const sec = SECTIONS_DATA[sectionId];
+      let score = 0;
+      sec.blocks.forEach(block => {
+        if (block.type === 'fill') {
+          block.items.forEach(item => {
+            const exId = `${sectionId}-ex-${item.num}`;
+            let okAll = true;
+            item.gaps.forEach((g, idx) => {
+              const inp = document.getElementById(`${exId}-gap-${idx}`);
+              const ok = inp ? isMatchAny(inp.value, g.accepted) : false;
+              if (!ok) okAll = false;
+              if (inp) { inp.classList.remove('border-borderWarm','border-green-500','border-red-400'); inp.classList.add(ok ? 'border-green-500' : 'border-red-400'); }
+            });
+            if (okAll) score++;
+            const fb = document.getElementById(`${exId}-feedback`);
+            if (fb) { fb.innerHTML = renderFeedbackBox(okAll, item.gaps.map(g => g.display).join(' / '), item.explanation); fb.classList.remove('hidden'); }
+          });
+        } else if (block.type === 'match') {
+          const state = appState.matches[block.id];
+          state.selectedLeft = null; state.graded = true; state.results = {};
+          let html = '';
+          block.pairs.forEach(p => {
+            const ok = state.links[p.leftId] === p.rightId;
+            state.results[p.leftId] = ok;
+            if (ok) { score++; html += `<div class="text-xs text-green-800 bg-green-50 border border-green-200 rounded-lg px-3 py-1.5">✓ Ej. ${p.num}: ¡Correcto!</div>`; }
+            else html += `<div class="text-xs bg-red-50 border border-red-200 rounded-lg p-2.5"><strong>✕ Ej. ${p.num}:</strong> ${p.left} → <strong>${p.right}</strong>. ${p.explanation}</div>`;
+          });
+          updateMatchVisuals(block.id);
+          const fbc = document.getElementById(`match-feedback-${block.id}`);
+          if (fbc) { fbc.innerHTML = html; fbc.classList.remove('hidden'); }
+        } else if (block.type === 'mcq') {
+          block.items.forEach(item => {
+            const exId = `${sectionId}-ex-${item.num}`;
+            const sel = document.querySelector(`input[name="${exId}-opt"]:checked`);
+            const ok = sel && Number(sel.value) === item.correct;
+            if (ok) score++;
+            const fb = document.getElementById(`${exId}-feedback`);
+            if (fb) { fb.innerHTML = renderFeedbackBox(ok, item.options[item.correct], item.explanation); fb.classList.remove('hidden'); }
+          });
+        } else if (block.type === 'build') {
+          block.items.forEach(item => {
+            const exId = `${sectionId}-ex-${item.num}`;
+            const placed = appState.builds[`${sectionId}-build-${item.num}`]?.placed || [];
+            const ok = isMatchAny(placed.map(i => item.words[i]).join(' '), item.accepted);
+            if (ok) score++;
+            const fb = document.getElementById(`${exId}-feedback`);
+            if (fb) { fb.innerHTML = renderFeedbackBox(ok, item.display, item.explanation); fb.classList.remove('hidden'); }
+          });
+        }
+      });
+
+      appState.scores[sectionId] = score;
+      const pct = Math.round((score / 20) * 100);
+      const sumEl = document.getElementById(`summary-${sectionId}`);
+      if (sumEl) {
+        sumEl.innerHTML = `<div class="rounded-xl border p-4 ${pct >= 70 ? 'bg-green-50 border-green-300 text-green-900' : 'bg-amber-50 border-amber-300 text-amber-900'}">
+          <div class="font-serif text-xl font-bold">${score} / 20 aciertos (${pct}%)</div>
+          <p class="text-xs mt-1">${pct >= 90 ? '¡Excelente dominio del tema!' : 'Revisa las explicaciones en rojo para afianzar el temario.'}</p>
+        </div>`;
+        sumEl.classList.remove('hidden');
+        sumEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      updateGlobalProgress();
+    }
+
+    function updateGlobalProgress() {
+      let total = 0;
+      ['sec1', 'sec2', 'sec3'].forEach(id => {
+        const sc = appState.scores[id];
+        const b = document.getElementById(`badge-${id}`);
+        if (sc !== null) { total += sc; if (b) b.textContent = `${sc}/20`; }
+        else if (b) b.textContent = '20';
+      });
+      const pct = Math.round((total / 60) * 100);
+      document.getElementById('global-score-text').textContent = `${total} / 60 pts`;
+      document.getElementById('global-percent').textContent = `${pct}%`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+    }
+
+    /* =========================================================================
+       8. EXAMEN FINAL: 15 PREGUNTAS · TEMPORIZADOR DE 1 HORA Y MEDIA (90 MIN)
+       ========================================================================= */
+    function renderExam() {
+      const container = document.getElementById('panel-exam');
+      if (!container) return;
+
+      container.innerHTML = `
+        <!-- Cabecera y Temporizador del Examen -->
+        <div class="bg-white rounded-2xl border border-borderWarm border-t-4 border-t-gold shadow-card p-5 sm:p-7">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold bg-gold-soft px-3 py-1 rounded-full border border-gold/30 mb-2">
+                🎓 Evaluación Oficial · 15 Preguntas · Tiempo: 1 h 30 min
+              </span>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">Examen Final: Estados de Agregación y TCM</h2>
+              <p class="text-sm text-slate-600 mt-1">Incluye tablas para rellenar, unión con flechas, cálculos, preguntas de desarrollo y <strong>creación interactiva de una gráfica de cambio de estado</strong>.</p>
+            </div>
+            <!-- Reloj Temporizador -->
+            <div class="bg-navy text-white rounded-2xl p-4 min-w-[210px] text-center shadow-md border border-gold/40 shrink-0">
+              <div class="text-[10px] uppercase tracking-widest text-gold-light font-bold">Tiempo Restante</div>
+              <div id="exam-timer" class="font-serif text-3xl font-bold tracking-wider my-1">01:30:00</div>
+              <div class="flex items-center justify-center gap-2 mt-1">
+                <button type="button" id="btn-start-exam" onclick="startExamTimer()" class="px-3 py-1 rounded-lg bg-gold hover:bg-amber-600 text-white text-xs font-bold transition">▶ Iniciar reloj</button>
+                <button type="button" onclick="resetExamTimer()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">↺</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Datos del alumno -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-borderWarm">
+            <input type="text" placeholder="Nombre y apellidos del alumno/a" class="gap-input px-3.5 py-2 rounded-xl border border-borderWarm bg-parchment/60 text-sm" />
+            <input type="text" placeholder="Curso / Grupo (ej. 2.º ESO)" class="gap-input px-3.5 py-2 rounded-xl border border-borderWarm bg-parchment/60 text-sm" />
+            <input type="date" class="gap-input px-3.5 py-2 rounded-xl border border-borderWarm bg-parchment/60 text-sm text-slate-600" />
+          </div>
+
+          <div id="exam-summary" class="hidden mt-5"></div>
+        </div>
+
+        <!-- P1: TABLA PROPIEDADES MACROSCÓPICAS -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">1</span><h3 class="font-serif text-lg font-bold text-navy">Rellena la tabla de propiedades macroscópicas (1 punto)</h3></div>
+          <p class="text-xs text-slate-600">Selecciona la opción correcta en cada casilla para comparar Sólidos, Líquidos y Gases.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse border border-borderWarm rounded-xl overflow-hidden">
+              <thead>
+                <tr class="bg-cream text-navy text-xs uppercase">
+                  <th class="p-3 border border-borderWarm text-left">Propiedad</th>
+                  <th class="p-3 border border-borderWarm">Sólido</th>
+                  <th class="p-3 border border-borderWarm">Líquido</th>
+                  <th class="p-3 border border-borderWarm">Gas</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-3 border border-borderWarm font-semibold">Forma</td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t1-s" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="propia">Propia (fija)</option><option value="variable">Variable (recipiente)</option></select></td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t1-l" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="propia">Propia (fija)</option><option value="variable">Variable (recipiente)</option></select></td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t1-g" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="propia">Propia (fija)</option><option value="variable">Variable (recipiente)</option></select></td>
+                </tr>
+                <tr>
+                  <td class="p-3 border border-borderWarm font-semibold">Volumen</td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t2-s" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="constante">Constante (fijo)</option><option value="variable">Variable (expansible)</option></select></td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t2-l" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="constante">Constante (fijo)</option><option value="variable">Variable (expansible)</option></select></td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t2-g" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="constante">Constante (fijo)</option><option value="variable">Variable (expansible)</option></select></td>
+                </tr>
+                <tr>
+                  <td class="p-3 border border-borderWarm font-semibold">¿Es fluido?</td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t3-s" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="si">Sí</option><option value="no">No</option></select></td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t3-l" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="si">Sí</option><option value="no">No</option></select></td>
+                  <td class="p-2 border border-borderWarm"><select id="ex-t3-g" class="w-full p-1.5 rounded border border-borderWarm bg-parchment"><option value="">--Elegir--</option><option value="si">Sí</option><option value="no">No</option></select></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="ex-fb-1" class="hidden"></div>
+        </div>
+
+        <!-- P2: UNIR CON FLECHAS -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">2</span><h3 class="font-serif text-lg font-bold text-navy">Une con flechas los ejemplos reales con su cambio de estado (1 punto)</h3></div>
+          <div id="exam-match-container"></div>
+          <div id="ex-fb-2" class="hidden"></div>
+        </div>
+
+        <!-- P3: DESARROLLO EVAPORACIÓN VS EBULLICIÓN -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">3</span><h3 class="font-serif text-lg font-bold text-navy">Pregunta de desarrollo: Evaporación vs. Ebullición (1 punto)</h3></div>
+          <p class="text-sm text-slate-700">Explica con tus palabras al menos <strong>dos diferencias clave</strong> entre evaporación y ebullición y pon un ejemplo de cada una.</p>
+          <textarea id="ex-q3" rows="3" placeholder="Escribe tu respuesta completa aquí..." class="gap-input w-full p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"></textarea>
+          <div id="ex-fb-3" class="hidden"></div>
+        </div>
+
+        <!-- P4: CONVERSIÓN CELSIUS A KELVIN (TABLA) -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">4</span><h3 class="font-serif text-lg font-bold text-navy">Completa la tabla de conversiones de Temperatura (1 punto)</h3></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-3 bg-parchment rounded-xl border border-borderWarm"><div class="text-xs font-bold text-slate-500 mb-1">−273 °C → K</div><input id="ex-q4a" type="text" placeholder="?" class="gap-input w-20 text-center p-1.5 rounded border border-borderWarm bg-white font-bold"/></div>
+            <div class="p-3 bg-parchment rounded-xl border border-borderWarm"><div class="text-xs font-bold text-slate-500 mb-1">25 °C → K</div><input id="ex-q4b" type="text" placeholder="?" class="gap-input w-20 text-center p-1.5 rounded border border-borderWarm bg-white font-bold"/></div>
+            <div class="p-3 bg-parchment rounded-xl border border-borderWarm"><div class="text-xs font-bold text-slate-500 mb-1">300 K → °C</div><input id="ex-q4c" type="text" placeholder="?" class="gap-input w-20 text-center p-1.5 rounded border border-borderWarm bg-white font-bold"/></div>
+            <div class="p-3 bg-parchment rounded-xl border border-borderWarm"><div class="text-xs font-bold text-slate-500 mb-1">200 K → °C</div><input id="ex-q4d" type="text" placeholder="?" class="gap-input w-20 text-center p-1.5 rounded border border-borderWarm bg-white font-bold"/></div>
+          </div>
+          <div id="ex-fb-4" class="hidden"></div>
+        </div>
+
+        <!-- P5: PLASMA Y 4º ESTADO -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">5</span><h3 class="font-serif text-lg font-bold text-navy">¿Qué es el estado de plasma? Pon dos ejemplos reales (0,5 puntos)</h3></div>
+          <textarea id="ex-q5" rows="2" placeholder="Define el plasma y escribe dos ejemplos..." class="gap-input w-full p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"></textarea>
+          <div id="ex-fb-5" class="hidden"></div>
+        </div>
+
+        <!-- P6: DESARROLLO POSTULADOS TCM -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">6</span><h3 class="font-serif text-lg font-bold text-navy">Enuncia los tres postulados de la Teoría Cinética de la Materia (1 punto)</h3></div>
+          <textarea id="ex-q6" rows="3" placeholder="1) ...\n2) ...\n3) ..." class="gap-input w-full p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"></textarea>
+          <div id="ex-fb-6" class="hidden"></div>
+        </div>
+
+        <!-- P7: CÁLCULO DE PRESIÓN -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">7</span><h3 class="font-serif text-lg font-bold text-navy">Convierte 2 atm a Pascales (Pa) (0,5 puntos)</h3></div>
+          <div class="flex items-center gap-2"><span class="text-sm font-medium">2 atm =</span><input id="ex-q7" type="text" placeholder="Resultado en Pa" class="gap-input w-44 p-2 rounded-lg border-2 border-borderWarm bg-parchment/60 font-bold text-sm"/><span class="text-sm font-medium">Pa</span></div>
+          <div id="ex-fb-7" class="hidden"></div>
+        </div>
+
+        <!-- P8: DESARROLLO JERINGUILLA -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">8</span><h3 class="font-serif text-lg font-bold text-navy">Jeringuilla y Presión (TCM) (0,5 puntos)</h3></div>
+          <p class="text-sm text-slate-700">Empujamos el émbolo de una jeringuilla cerrada reduciendo el volumen a la mitad a temperatura constante. ¿Qué ocurre con la presión del gas y por qué (en función de los choques)?</p>
+          <textarea id="ex-q8" rows="2" placeholder="Explica qué pasa con la presión y los choques..." class="gap-input w-full p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"></textarea>
+          <div id="ex-fb-8" class="hidden"></div>
+        </div>
+
+        <!-- P9: CERO ABSOLUTO -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">9</span><h3 class="font-serif text-lg font-bold text-navy">¿Qué ocurre con las partículas a 0 K y cómo se llama esa temperatura? (0,5 puntos)</h3></div>
+          <input id="ex-q9" type="text" placeholder="Respuesta..." class="gap-input w-full p-2.5 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"/>
+          <div id="ex-fb-9" class="hidden"></div>
+        </div>
+
+        <!-- P10: MESETA HORIZONTAL -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">10</span><h3 class="font-serif text-lg font-bold text-navy">¿Por qué no sube la temperatura durante un cambio de estado? (0,5 puntos)</h3></div>
+          <textarea id="ex-q10" rows="2" placeholder="Explica en qué se emplea el calor absorbido..." class="gap-input w-full p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"></textarea>
+          <div id="ex-fb-10" class="hidden"></div>
+        </div>
+
+        <!-- P11: MCQ EVEREST -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">11</span><h3 class="font-serif text-lg font-bold text-navy">¿Por qué en la cima del monte Everest el agua hierve a ~70 °C? (0,5 puntos)</h3></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+            <label class="p-2.5 rounded-lg border border-borderWarm bg-parchment/50 cursor-pointer flex gap-2"><input type="radio" name="ex-q11" value="0" class="accent-navy"/> Porque la presión atmosférica es mayor</label>
+            <label class="p-2.5 rounded-lg border border-borderWarm bg-parchment/50 cursor-pointer flex gap-2"><input type="radio" name="ex-q11" value="1" class="accent-navy"/> Porque la presión atmosférica es menor</label>
+            <label class="p-2.5 rounded-lg border border-borderWarm bg-parchment/50 cursor-pointer flex gap-2"><input type="radio" name="ex-q11" value="2" class="accent-navy"/> Porque el agua se vuelve plasma</label>
+            <label class="p-2.5 rounded-lg border border-borderWarm bg-parchment/50 cursor-pointer flex gap-2"><input type="radio" name="ex-q11" value="3" class="accent-navy"/> Porque no hay gravedad</label>
+          </div>
+          <div id="ex-fb-11" class="hidden"></div>
+        </div>
+
+        <!-- P12: RUEDAS DEL COCHE EN VERANO -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">12</span><h3 class="font-serif text-lg font-bold text-navy">Explica con la TCM por qué sube la presión de los neumáticos en verano (0,5 puntos)</h3></div>
+          <textarea id="ex-q12" rows="2" placeholder="Relaciona temperatura, velocidad de partículas y choques..." class="gap-input w-full p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"></textarea>
+          <div id="ex-fb-12" class="hidden"></div>
+        </div>
+
+        <!-- P13: NATURALEZA QUÍMICA -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">13</span><h3 class="font-serif text-lg font-bold text-navy">¿Cambia la fórmula química del agua (H₂O) al pasar de hielo a vapor? Razona tu respuesta (0,5 puntos)</h3></div>
+          <textarea id="ex-q13" rows="2" placeholder="Sí/No y explicación..." class="gap-input w-full p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"></textarea>
+          <div id="ex-fb-13" class="hidden"></div>
+        </div>
+
+        <!-- P14: CREAR GRÁFICA DE CAMBIO DE ESTADO (INTERACTIVA) -->
+        <div class="bg-white rounded-2xl border border-borderWarm border-l-4 border-l-forest shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-forest text-white font-bold text-xs flex items-center justify-center">14</span><h3 class="font-serif text-lg font-bold text-navy">Dibuja la gráfica de calentamiento de una sustancia pura (1 punto)</h3></div>
+          <p class="text-xs sm:text-sm text-slate-600">Haz clic sobre el plano cartesiano para ir colocando los puntos (mínimo 5 puntos) y trazar una <strong>curva de calentamiento del agua pura</strong>: empieza a −20 °C (sólido), haz una meseta plana en <strong>0 °C (fusión)</strong>, sube a <strong>100 °C</strong>, haz otra meseta plana en <strong>100 °C (ebullición)</strong> y termina en gas (&gt;100 °C).</p>
+          <div class="bg-parchment rounded-xl border border-borderWarm p-3 text-center">
+            <svg id="exam-graph-svg" viewBox="0 0 600 260" class="w-full max-w-2xl mx-auto h-auto bg-white rounded-lg border border-borderWarm cursor-crosshair">
+              <!-- Cuadrícula -->
+              <g stroke="#E2E8F0" stroke-width="1">
+                <line x1="60" y1="220" x2="560" y2="220"/><line x1="60" y1="180" x2="560" y2="180"/>
+                <line x1="60" y1="140" x2="560" y2="140"/><line x1="60" y1="100" x2="560" y2="100"/>
+                <line x1="60" y1="60" x2="560" y2="60"/><line x1="60" y1="20" x2="560" y2="20"/>
+              </g>
+              <!-- Ejes -->
+              <line x1="60" y1="220" x2="560" y2="220" stroke="#1E293B" stroke-width="2"/>
+              <line x1="60" y1="220" x2="60" y2="20" stroke="#1E293B" stroke-width="2"/>
+              <!-- Valores Y -->
+              <text x="50" y="224" text-anchor="end" font-size="11" fill="#475569">−20°C</text>
+              <text x="50" y="184" text-anchor="end" font-size="11" fill="#1B365D" font-weight="bold">0°C</text>
+              <text x="50" y="144" text-anchor="end" font-size="11" fill="#475569">40°C</text>
+              <text x="50" y="104" text-anchor="end" font-size="11" fill="#475569">80°C</text>
+              <text x="50" y="80" text-anchor="end" font-size="11" fill="#DC2626" font-weight="bold">100°C</text>
+              <text x="50" y="44" text-anchor="end" font-size="11" fill="#475569">120°C</text>
+              <text x="310" y="248" text-anchor="middle" font-size="12" fill="#1E293B" font-weight="bold">Tiempo de calentamiento (min)</text>
+              <!-- Capa de dibujo -->
+              <polyline id="exam-graph-line" points="" fill="none" stroke="#1B365D" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+              <g id="exam-graph-dots"></g>
+            </svg>
+            <div class="flex justify-center gap-3 mt-2">
+              <button type="button" onclick="undoExamGraphPoint()" class="text-xs px-3 py-1 rounded-lg bg-white border border-borderWarm hover:bg-cream font-semibold">↩ Deshacer último punto</button>
+              <button type="button" onclick="clearExamGraph()" class="text-xs px-3 py-1 rounded-lg bg-white border border-borderWarm hover:bg-red-50 text-red-700 font-semibold">🗑 Borrar gráfica</button>
+            </div>
+          </div>
+          <div id="ex-fb-14" class="hidden"></div>
+        </div>
+
+        <!-- P15: DESAFÍO FINAL DE DESARROLLO -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center">15</span><h3 class="font-serif text-lg font-bold text-navy">Desafío Final: El viaje del cubito de hielo (1 punto)</h3></div>
+          <p class="text-sm text-slate-700">Explica paso a paso usando la <strong>Teoría Cinética</strong> qué les ocurre a las partículas de un cubito de hielo a −15 °C cuando lo calentamos continuamente hasta convertirlo en vapor a 120 °C.</p>
+          <textarea id="ex-q15" rows="4" placeholder="Describe qué pasa: de -15°C a 0°C, a 0°C, de 0°C a 100°C, a 100°C y por encima de 100°C..." class="gap-input w-full p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 text-sm"></textarea>
+          <div id="ex-fb-15" class="hidden"></div>
+        </div>
+
+        <!-- Botón Final de Entrega -->
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-sm text-slate-600"><strong class="text-navy">¿Has revisado las 15 preguntas?</strong> Al entregar se detendrá el reloj y recibirás tu nota estimada sobre 10.</div>
+          <button type="button" onclick="gradeExam()" class="px-8 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold text-sm shadow-lg transition">🎓 Entregar y Corregir Examen</button>
+        </div>
+      `;
+
+      // Inicializar el bloque de flechas de la Pregunta 2
+      const examMatchBlock = {
+        id: 'exam-p2',
+        pairs: [
+          { num: 'A', leftId: 'el1', left: 'Hielo seco (CO₂) pasando a gas', rightId: 'er1', right: 'Sublimación', explanation: 'Sólido a gas directo.' },
+          { num: 'B', leftId: 'el2', left: 'Gotitas en el espejo tras ducharse', rightId: 'er2', right: 'Condensación', explanation: 'Gas a líquido.' },
+          { num: 'C', leftId: 'el3', left: 'Ropa mojada tendida al sol', rightId: 'er3', right: 'Evaporación', explanation: 'Vaporización lenta superficial.' },
+          { num: 'D', leftId: 'el4', left: 'Hacer cubitos en el congelador', rightId: 'er4', right: 'Solidificación', explanation: 'Líquido a sólido.' }
+        ],
+        rightOrder: ['er2', 'er4', 'er1', 'er3']
+      };
+      document.getElementById('exam-match-container').innerHTML = renderBlock('exam', { ...examMatchBlock, type: 'match', letter: 'Flechas', title: '', instruction: 'Haz clic en la situación (izquierda) y luego en el cambio de estado (derecha).' });
+      initMatchBlock(examMatchBlock);
+
+      // Activar clics en la gráfica interactiva P14
+      const svg = document.getElementById('exam-graph-svg');
+      if (svg) {
+        svg.addEventListener('click', (e) => {
+          const rect = svg.getBoundingClientRect();
+          const x = Math.round(((e.clientX - rect.left) / rect.width) * 600);
+          const y = Math.round(((e.clientY - rect.top) / rect.height) * 260);
+          if (x >= 60 && x <= 560 && y >= 20 && y <= 220) {
+            appState.examGraphPoints.push({ x, y });
+            appState.examGraphPoints.sort((a, b) => a.x - b.x);
+            drawExamGraph();
+          }
+        });
+      }
+    }
+
+    function drawExamGraph() {
+      const line = document.getElementById('exam-graph-line');
+      const dots = document.getElementById('exam-graph-dots');
+      if (!line || !dots) return;
+      line.setAttribute('points', appState.examGraphPoints.map(p => `${p.x},${p.y}`).join(' '));
+      dots.innerHTML = appState.examGraphPoints.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#C59B27" stroke="#1B365D" stroke-width="2"/>`).join('');
+    }
+    function undoExamGraphPoint() { appState.examGraphPoints.pop(); drawExamGraph(); }
+    function clearExamGraph() { appState.examGraphPoints = []; drawExamGraph(); }
+
+    /* Temporizador 1h 30m */
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+    function startExamTimer() {
+      if (appState.examTimerInterval) return;
+      appState.examStarted = true;
+      const btn = document.getElementById('btn-start-exam');
+      if (btn) btn.textContent = '⏸ En curso';
+      appState.examTimerInterval = setInterval(() => {
+        if (appState.examSecondsLeft > 0) {
+          appState.examSecondsLeft--;
+          const el = document.getElementById('exam-timer');
+          if (el) {
+            el.textContent = formatTime(appState.examSecondsLeft);
+            if (appState.examSecondsLeft <= 300) el.classList.add('text-red-300', 'timer-warning');
+          }
+        } else {
+          clearInterval(appState.examTimerInterval);
+          appState.examTimerInterval = null;
+          gradeExam();
+        }
+      }, 1000);
+    }
+    function resetExamTimer() {
+      clearInterval(appState.examTimerInterval);
+      appState.examTimerInterval = null;
+      appState.examSecondsLeft = 90 * 60;
+      const el = document.getElementById('exam-timer');
+      if (el) { el.textContent = '01:30:00'; el.classList.remove('text-red-300', 'timer-warning'); }
+      const btn = document.getElementById('btn-start-exam');
+      if (btn) btn.textContent = '▶ Iniciar reloj';
+    }
+
+    function gradeExam() {
+      clearInterval(appState.examTimerInterval);
+      appState.examTimerInterval = null;
+      let score = 0; // Total sobre 11.5? Ajustamos a 10 exactos:
+      // P1(1)+P2(1)+P3(1)+P4(1)+P5(0.5)+P6(1)+P7(0.5)+P8(0.5)+P9(0.5)+P10(0.5)+P11(0.5)+P12(0.5)+P13(0.5)+P14(1)+P15(1) = 11 -> escalado a 10
+      const setFb = (n, ok, msg) => {
+        const el = document.getElementById(`ex-fb-${n}`);
+        if (el) { el.innerHTML = `<div class="text-xs sm:text-sm rounded-xl p-2.5 border ${ok ? 'bg-green-50 border-green-200 text-green-900' : 'bg-amber-50 border-amber-200 text-amber-900'}">${ok ? '✓' : 'ℹ️'} ${msg}</div>`; el.classList.remove('hidden'); }
+      };
+
+      // P1 Tabla (1)
+      const tOk = document.getElementById('ex-t1-s').value === 'propia' && document.getElementById('ex-t1-l').value === 'variable' && document.getElementById('ex-t1-g').value === 'variable'
+        && document.getElementById('ex-t2-s').value === 'constante' && document.getElementById('ex-t2-l').value === 'constante' && document.getElementById('ex-t2-g').value === 'variable'
+        && document.getElementById('ex-t3-s').value === 'no' && document.getElementById('ex-t3-l').value === 'si' && document.getElementById('ex-t3-g').value === 'si';
+      if (tOk) score += 1;
+      setFb(1, tOk, 'Sólido: propia, constante, no. Líquido: variable, constante, sí. Gas: variable, variable, sí.');
+
+      // P2 Flechas (1)
+      const ms = appState.matches['exam-p2'];
+      let mHits = 0;
+      if (ms) {
+        ms.graded = true; ms.results = {};
+        [['el1','er1'],['el2','er2'],['el3','er3'],['el4','er4']].forEach(([l, r]) => {
+          const ok = ms.links[l] === r; ms.results[l] = ok; if (ok) mHits++;
+        });
+        updateMatchVisuals('exam-p2');
+      }
+      if (mHits === 4) score += 1;
+      setFb(2, mHits === 4, `Aciertos: ${mHits}/4. (Hielo seco→Sublimación; Espejo→Condensación; Ropa→Evaporación; Cubitos→Solidificación).`);
+
+      // P3 Desarrollo Evaporación vs Ebullición (1)
+      const q3Ok = checkKeywords(document.getElementById('ex-q3').value, [['superficie'], ['masa', 'burbuja'], ['temperatura', '100', 'cualquier']], 2);
+      if (q3Ok) score += 1;
+      setFb(3, q3Ok, 'Clave: evaporación = cualquier T, lenta y solo superficie; ebullición = T fija, rápida y en toda la masa (burbujas).');
+
+      // P4 Conversiones (1)
+      const q4Ok = isMatchAny(document.getElementById('ex-q4a').value, ['0']) && isMatchAny(document.getElementById('ex-q4b').value, ['298'])
+        && isMatchAny(document.getElementById('ex-q4c').value, ['27']) && isMatchAny(document.getElementById('ex-q4d').value, ['-73','−73']);
+      if (q4Ok) score += 1;
+      setFb(4, q4Ok, 'Respuestas: −273°C = 0 K | 25°C = 298 K | 300 K = 27°C | 200 K = −73°C.');
+
+      // P5 Plasma (0.5)
+      const q5Ok = checkKeywords(document.getElementById('ex-q5').value, [['ionizado', 'gas', 'carga'], ['estrella', 'rayo', 'neon', 'sol']], 2);
+      if (q5Ok) score += 0.5;
+      setFb(5, q5Ok, 'El plasma es un gas ionizado; ejemplos: estrellas, rayos, tubos de neón.');
+
+      // P6 Postulados (1)
+      const q6Ok = checkKeywords(document.getElementById('ex-q6').value, [['particula'], ['atrae', 'cohesion', 'fuerza'], ['movimiento', 'choca', 'temperatura']], 2);
+      if (q6Ok) score += 1;
+      setFb(6, q6Ok, '1) Partículas diminutas; 2) Fuerzas de cohesión/atracción; 3) Movimiento continuo (más rápido a mayor T).');
+
+      // P7 Presión (0.5)
+      const q7Ok = isMatchAny(document.getElementById('ex-q7').value, ['202650','202 650']);
+      if (q7Ok) score += 0.5;
+      setFb(7, q7Ok, '2 × 101 325 Pa = 202 650 Pa.');
+
+      // P8 Jeringuilla (0.5)
+      const q8Ok = checkKeywords(document.getElementById('ex-q8').value, [['aumenta', 'duplica', 'doble', 'sube'], ['choque']], 2);
+      if (q8Ok) score += 0.5;
+      setFb(8, q8Ok, 'La presión se duplica porque al reducirse el volumen a la mitad, las partículas chocan el doble de veces.');
+
+      // P9 Cero Absoluto (0.5)
+      const q9Ok = checkKeywords(document.getElementById('ex-q9').value, [['cero absoluto'], ['detiene', 'paran', 'sin movimiento', 'no se mueve', 'nula']], 2);
+      if (q9Ok) score += 0.5;
+      setFb(9, q9Ok, 'Cero absoluto: las partículas dejan de moverse por completo.');
+
+      // P10 Meseta (0.5)
+      const q10Ok = checkKeywords(document.getElementById('ex-q10').value, [['romper', 'vencer', 'atraccion', 'cohesion', 'enlace']], 1);
+      if (q10Ok) score += 0.5;
+      setFb(10, q10Ok, 'Todo el calor se emplea en romper las fuerzas de atracción entre partículas en vez de aumentar su velocidad.');
+
+      // P11 Everest MCQ (0.5)
+      const q11Sel = document.querySelector('input[name="ex-q11"]:checked');
+      const q11Ok = q11Sel && q11Sel.value === '1';
+      if (q11Ok) score += 0.5;
+      setFb(11, q11Ok, 'La presión atmosférica es mucho menor en la cima, por lo que cuesta menos pasar a gas.');
+
+      // P12 Ruedas verano (0.5)
+      const q12Ok = checkKeywords(document.getElementById('ex-q12').value, [['rapido', 'velocidad', 'agitacion', 'temperatura'], ['choque', 'pared']], 2);
+      if (q12Ok) score += 0.5;
+      setFb(12, q12Ok, 'Al aumentar la T en un volumen casi fijo, las partículas se mueven más rápido y chocan más fuerte contra la goma.');
+
+      // P13 Naturaleza química (0.5)
+      const q13Ok = checkKeywords(document.getElementById('ex-q13').value, [['no'], ['fisico', 'misma', 'h2o', 'molecula']], 2);
+      if (q13Ok) score += 0.5;
+      setFb(13, q13Ok, 'No cambia; es un proceso físico y las moléculas siguen siendo exactamente H₂O.');
+
+      // P14 Gráfica interactiva (1)
+      const gOk = appState.examGraphPoints.length >= 5;
+      if (gOk) score += 1;
+      setFb(14, gOk, 'Revisa que tu gráfica suba con dos mesetas horizontales: una a 0 °C (fusión) y otra a 100 °C (ebullición).');
+
+      // P15 Desafío cubito de hielo (1)
+      const q15Ok = checkKeywords(document.getElementById('ex-q15').value, [['vibran', 'solido'], ['fusion', '0'], ['liquido', 'deslizan'], ['ebullicion', '100', 'gas']], 3);
+      if (q15Ok) score += 1;
+      setFb(15, q15Ok, 'De −15 a 0°C vibran más; a 0°C se rompen enlaces rígidos; de 0 a 100°C se deslizan; a 100°C escapan a gas; >100°C se mueven libremente.');
+
+      const nota = Math.min(10, Math.round((score / 11) * 100) / 10);
+      const sum = document.getElementById('exam-summary');
+      if (sum) {
+        sum.innerHTML = `<div class="rounded-xl border-2 p-5 ${nota >= 5 ? 'bg-green-50 border-green-300 text-green-900' : 'bg-red-50 border-red-300 text-red-900'}">
+          <div class="font-serif text-2xl font-bold">Nota estimada del examen: ${nota} / 10</div>
+          <p class="text-sm mt-1">Puntuación bruta: ${score} / 11 puntos. Revisa los comentarios en cada pregunta de desarrollo para perfeccionar tu examen.</p>
+        </div>`;
+        sum.classList.remove('hidden');
+        sum.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    /* =========================================================================
+       9. MODAL DE REINICIO Y NAVEGACIÓN POR PESTAÑAS
+       ========================================================================= */
+    function openResetModal(id) { appState.pendingResetSection = id; const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeResetModal() { appState.pendingResetSection = null; const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function confirmResetSection() {
+      const id = appState.pendingResetSection; closeResetModal(); if (!id) return;
+      appState.scores[id] = null; renderSection(id); updateGlobalProgress();
+      requestAnimationFrame(() => redrawAllMatches());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabId}`));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', active);
+        if (active) { btn.classList.remove('bg-white/10','text-slate-200','hover:bg-white/20','bg-gold/25','text-gold-light'); btn.classList.add('bg-white','text-navy','shadow-sm'); }
+        else if (btn.dataset.tab === 'exam') { btn.classList.remove('bg-white','text-navy','shadow-sm'); btn.classList.add('bg-gold/25','text-gold-light'); }
+        else { btn.classList.remove('bg-white','text-navy','shadow-sm'); btn.classList.add('bg-white/10','text-slate-200','hover:bg-white/20'); }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      requestAnimationFrame(() => { redrawAllMatches(); setTimeout(redrawAllMatches, 120); });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFlashcards();
+      renderSection('sec1');
+      renderSection('sec2');
+      renderSection('sec3');
+      renderExam();
+      updateGlobalProgress();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('modal-cancel').addEventListener('click', closeResetModal);
+      document.getElementById('modal-confirm').addEventListener('click', confirmResetSection);
+      document.getElementById('reset-modal').addEventListener('click', e => { if (e.target.id === 'reset-modal') closeResetModal(); });
+      window.addEventListener('resize', () => requestAnimationFrame(redrawAllMatches));
+    });
+  </script>
+</body>
+</html>
