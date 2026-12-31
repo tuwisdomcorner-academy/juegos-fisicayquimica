@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wisdom Corner Academy — Factores de Conversión Compuestos (2 Métodos)</title>
+
+  <!-- Google Fonts: Playfair Display + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF8F5',
+            cream: '#F3EFE6',
+            ink: '#1E293B',
+            navy: {
+              DEFAULT: '#1B365D',
+              dark: '#122644',
+              light: '#2A4E82'
+            },
+            forest: {
+              DEFAULT: '#2D5A4C',
+              light: '#3E7A67',
+              soft: '#EBF4F0'
+            },
+            gold: {
+              DEFAULT: '#C59B27',
+              light: '#E3C565',
+              soft: '#FBF5E6'
+            },
+            borderWarm: '#E5DFD3'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(27, 54, 93, 0.06), 0 1px 4px rgba(27, 54, 93, 0.04)',
+            soft: '0 2px 10px rgba(27, 54, 93, 0.05)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gap-input {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .gap-input:focus {
+      outline: none;
+      border-color: #1B365D;
+      box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.14);
+    }
+
+    .match-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 10; overflow: visible;
+    }
+
+    /* Flashcards 3D */
+    .flashcard { perspective: 1000px; cursor: pointer; }
+    .flashcard-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+    .flashcard-front, .flashcard-back {
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      position: absolute; inset: 0;
+    }
+    .flashcard-back { transform: rotateY(180deg); }
+
+    /* Fracción elegante en HTML */
+    .frac {
+      display: inline-flex; flex-direction: column; align-items: center;
+      vertical-align: middle; line-height: 1.15; margin: 0 3px; font-size: 0.9em;
+    }
+    .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
+    .frac > span:last-child { padding: 1px 4px 0; }
+
+    @keyframes pulseWarning { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .timer-warning { animation: pulseWarning 1.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-gold-soft selection:text-navy">
+
+  <!-- ==================== CABECERA WISDOM CORNER ==================== -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-30 border-b-2 border-gold/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-4">
+          <div class="shrink-0 flex items-center justify-center">
+            <img
+              src="Logo.png"
+              alt="Wisdom Corner Academy Logo"
+              class="h-[72px] sm:h-[80px] w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+              onerror="this.onerror=null; this.src='https://placehold.co/84x84/1B365D/E3C565?text=WC';"
+            />
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-white leading-none">Wisdom Corner Academy</h1>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/20 text-gold-light border border-gold/40">Física y Química · Magnitudes</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Factores de Conversión Compuestos · <strong class="text-white font-semibold">Opción 1 y Opción 2</strong></p>
+          </div>
+        </div>
+
+        <!-- Marcador Global -->
+        <div class="bg-navy-dark/80 border border-white/15 rounded-xl px-4 py-2 flex items-center gap-4 min-w-[240px]">
+          <div class="flex-1">
+            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+              <span class="font-medium">Progreso de práctica</span>
+              <span id="global-score-text" class="font-bold text-gold-light">0 / 60 pts</span>
+            </div>
+            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+              <div id="global-progress-bar" class="h-full bg-gradient-to-r from-gold to-gold-light rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="text-right border-l border-white/15 pl-3">
+            <div id="global-percent" class="font-serif text-lg font-bold text-white leading-none">0%</div>
+            <div class="text-[10px] text-slate-300 uppercase tracking-wide mt-0.5">Dominio</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación por Pestañas -->
+      <nav class="mt-3.5 flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Secciones">
+        <button data-tab="theory" class="tab-btn active flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white text-navy shadow-sm">
+          <span>📖</span><span>Guía y 2 Métodos</span>
+        </button>
+        <button data-tab="sec1" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>1. Velocidades y Tiempo</span>
+          <span id="badge-sec1" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/15 text-slate-200">20</span>
+        </button>
+        <button data-tab="sec2" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>2. Densidad, Caudal y Áreas</span>
+          <span id="badge-sec2" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/15 text-slate-200">20</span>
+        </button>
+        <button data-tab="sec3" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>3. Especiales y Retos</span>
+          <span id="badge-sec3" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/15 text-slate-200">20</span>
+        </button>
+        <button data-tab="exam" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-gold/25 text-gold-light border border-gold/40 hover:bg-gold/40">
+          <span>🎓</span><span>Examen Final (1h 30m)</span>
+          <span id="badge-exam" class="text-[11px] px-1.5 py-0.5 rounded-md bg-gold/30 text-white">12</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 space-y-8">
+
+    <!-- ==================== PESTAÑA 0: GUÍA VISUAL ==================== -->
+    <section id="panel-theory" class="tab-panel active space-y-6">
+      <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-44 h-44 bg-gold-soft rounded-bl-full opacity-70 pointer-events-none"></div>
+        <div class="relative z-10">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold bg-gold-soft px-3 py-1 rounded-full border border-gold/30 mb-3">
+            ✦ Guía Visual Oficial · Dos Métodos Válidos
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">Factores de Conversión <span class="italic text-forest">Compuestos</span></h2>
+          <p class="text-slate-600 mt-2.5 max-w-3xl leading-relaxed text-sm sm:text-base">
+            Una unidad compuesta combina dos magnitudes unidas por una barra (<code class="font-bold text-navy">/</code>). <strong>Primer paso obligatorio:</strong> escribe la barra como fracción con un <strong>«1» en el denominador</strong> (ej. <span class="frac"><span>72 km</span><span>1 h</span></span>).
+          </p>
+        </div>
+      </div>
+
+      <!-- Los 2 Métodos lado a lado -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-borderWarm border-t-4 border-t-navy shadow-card p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-xl font-bold text-navy">Opción 1 · Por Separado</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-navy/10 text-navy">2 pasos cortos</span>
+          </div>
+          <ol class="text-sm text-slate-700 space-y-1.5 list-decimal pl-5">
+            <li><strong>Arriba (numerador):</strong> convierte solo la unidad de arriba.</li>
+            <li><strong>Abajo (denominador):</strong> convierte solo el «1» de abajo.</li>
+            <li><strong>Divide:</strong> (nuevo arriba) ÷ (nuevo abajo).</li>
+          </ol>
+          <div class="bg-parchment rounded-xl p-4 border border-borderWarm text-sm">
+            <div class="font-bold text-navy mb-1">Ejemplo: 72 km/h → m/s</div>
+            <div>Arriba: 72 km = <strong>72 000 m</strong> &nbsp;|&nbsp; Abajo: 1 h = <strong>3 600 s</strong></div>
+            <div class="mt-2 font-bold text-forest">Divido: <span class="frac"><span>72 000 m</span><span>3 600 s</span></span> = 20 m/s</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-borderWarm border-t-4 border-t-gold shadow-card p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-xl font-bold text-navy">Opción 2 · En Una Sola Línea</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-soft text-amber-800 border border-gold/30">Tachar en cruz</span>
+          </div>
+          <ol class="text-sm text-slate-700 space-y-1.5 list-decimal pl-5">
+            <li>Escribe la fracción inicial (<span class="frac"><span>72 km</span><span>1 h</span></span>).</li>
+            <li>Para tachar la de <strong>arriba</strong>, ponla <strong>abajo</strong> en el factor.</li>
+            <li>Para tachar la de <strong>abajo</strong>, ponla <strong>arriba</strong> en el factor.</li>
+          </ol>
+          <div class="bg-gold-soft/70 rounded-xl p-4 border border-gold/30 text-sm">
+            <div class="font-bold text-navy mb-1">Ejemplo: 72 km/h → m/s</div>
+            <div class="flex items-center flex-wrap gap-1 font-semibold">
+              <span class="frac"><span>72 <s class="text-red-600">km</s></span><span>1 <s class="text-blue-700">h</s></span></span> ×
+              <span class="frac"><span>1 000 m</span><span>1 <s class="text-red-600">km</s></span></span> ×
+              <span class="frac"><span>1 <s class="text-blue-700">h</s></span><span>3 600 s</span></span> =
+              <strong class="text-forest ml-1">20 m/s</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Equivalencias y Atajos -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 border-t-4 border-t-navy">
+          <h4 class="font-serif text-lg font-bold text-navy mb-2">Velocidades y Tiempo</h4>
+          <ul class="text-xs text-slate-700 space-y-1.5">
+            <li>• <strong>1 h = 60 min = 3 600 s</strong></li>
+            <li>• <strong>1 min = 60 s</strong> | 1 día = 86 400 s</li>
+            <li>• Atajo (<em>solo km/h ↔ m/s</em>):<br/>km/h → m/s: <strong>÷ 3,6</strong><br/>m/s → km/h: <strong>× 3,6</strong></li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 border-t-4 border-t-forest">
+          <h4 class="font-serif text-lg font-bold text-navy mb-2">Potencias y Puente L ↔ m³</h4>
+          <ul class="text-xs text-slate-700 space-y-1.5">
+            <li>• Superficie (²): <strong>1 m² = 100 dm² = 10 000 cm²</strong></li>
+            <li>• Volumen (³): <strong>1 m³ = 1 000 dm³ = 10⁶ cm³</strong></li>
+            <li>• Puente: <strong>1 L = 1 dm³</strong> · <strong>1 mL = 1 cm³</strong> · <strong>1 m³ = 1 000 L</strong></li>
+            <li>• Densidad: <strong>1 g/cm³ = 1 000 kg/m³ = 1 kg/L</strong></li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 border-t-4 border-t-gold">
+          <h4 class="font-serif text-lg font-bold text-navy mb-2">Casos Especiales</h4>
+          <ul class="text-xs text-slate-700 space-y-1.5">
+            <li>• <strong>Solo cambia 1 unidad:</strong> no toques la otra.</li>
+            <li>• <strong>Tonelada:</strong> 1 t = 1 000 kg = 10⁶ g.</li>
+            <li>• <strong>Prefijos:</strong> 1 mg = 10⁻⁶ kg · 1 mm³ = 10⁻⁹ m³.</li>
+            <li>• <strong>Aceleración (s²):</strong> 1 min² = 3 600 s² · 1 h² = 12 960 000 s².</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Flashcards -->
+      <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gold bg-gold-soft px-2.5 py-0.5 rounded-full border border-gold/30">Entrenamiento de Memoria</span>
+            <h3 class="font-serif text-xl font-bold text-navy mt-1">Flashcards Interactivas (Haz clic para girar)</h3>
+          </div>
+          <span class="text-xs text-slate-500">8 reglas esenciales que no puedes olvidar</span>
+        </div>
+        <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button onclick="switchTab('sec1')" class="px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm shadow-md transition">Empezar Sección 1: Velocidades →</button>
+        <button onclick="switchTab('exam')" class="px-6 py-3 rounded-xl bg-gold hover:bg-amber-600 text-white font-semibold text-sm shadow-md transition">🎓 Ir al Examen Final (1h 30m)</button>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIONES DINÁMICAS ==================== -->
+    <section id="panel-sec1" class="tab-panel space-y-6"></section>
+    <section id="panel-sec2" class="tab-panel space-y-6"></section>
+    <section id="panel-sec3" class="tab-panel space-y-6"></section>
+    <section id="panel-exam" class="tab-panel space-y-6"></section>
+  </main>
+
+  <!-- ==================== PIE DE PÁGINA ==================== -->
+  <footer class="border-t border-borderWarm bg-white/80 py-5 mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-3">
+        <div class="bg-navy rounded-lg p-1.5 shadow-soft border border-gold/40 shrink-0">
+          <img src="Logo.png" alt="Wisdom Corner Academy Logo" class="h-8 w-auto object-contain" onerror="this.onerror=null; this.src='https://placehold.co/40x40/1B365D/E3C565?text=WC';" />
+        </div>
+        <div><span class="font-serif font-bold text-navy text-sm">Wisdom Corner Academy</span> · Física y Química · Factores de Conversión Compuestos</div>
+      </div>
+      <div>60 actividades de práctica + Examen Final con desarrollo validado (90 min)</div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL DE REINICIO ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-dark/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-borderWarm shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gold-soft text-amber-700 flex items-center justify-center text-lg font-bold">↺</div>
+        <div>
+          <h3 class="font-serif text-lg font-bold text-navy">¿Reiniciar esta sección?</h3>
+          <p class="text-xs text-slate-500">Se borrarán tus respuestas actuales de esta pestaña.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl border border-borderWarm text-slate-600 hover:bg-parchment text-sm font-semibold transition">Cancelar</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+  <script>
+    /* 1. UTILIDADES DE VALIDACIÓN NUMÉRICA Y DE MÉTODO */
+    function parseCleanNumber(str) {
+      if (typeof str !== 'string') return NaN;
+      let s = str.trim()
+        .toLowerCase()
+        .replace(/−/g, '-')
+        .replace(/·|×/g, '*')
+        .replace(/\s+/g, '')
+        .replace(/,/g, '.');
+      // Quitar posibles unidades al final si el alumno las escribe
+      s = s.replace(/(km\/h|m\/s|cm\/s|m\/min|km\/min|mm\/h|cm\/s2|cm\/s\^2|km\/h2|km\/h\^2|kg\/m3|kg\/m\^3|g\/cm3|g\/cm\^3|kg\/l|l\/s|l\/min|m3\/h|m\^3\/h|dm2\/min|m2\/min|€\/m3|€\/l|h|horas|hora|s|min|kg|g|m|cm|mm|l|ml)$/g, '');
+      // Soporte para notación científica básica tipo 1.296*10^5 o 1.296e5
+      const sciMatch = s.match(/^(-?\d*\.?\d+)\*10\^(-?\d+)$/);
+      if (sciMatch) return parseFloat(sciMatch[1]) * Math.pow(10, parseInt(sciMatch[2], 10));
+      const sciMatch2 = s.match(/^(-?\d*\.?\d+)e(-?\d+)$/);
+      if (sciMatch2) return parseFloat(sciMatch2[1]) * Math.pow(10, parseInt(sciMatch2[2], 10));
+      // Quitar puntos de miles si hay más de uno o si sigue formato 101.325
+      if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, '');
+      }
+      const val = Number(s);
+      return Number.isFinite(val) ? val : NaN;
+    }
+
+    function isNumericMatch(userStr, expected, tol = 0.005) {
+      const n = parseCleanNumber(userStr);
+      if (Number.isNaN(n)) return false;
+      const diff = Math.abs(n - expected);
+      return diff <= Math.max(tol, Math.abs(expected) * 0.002);
+    }
+
+    function normText(str) {
+      return (str || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/,/g, '.')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /* Valida si el alumno ha mostrado un método válido (Opción 1, Opción 2, atajo 3,6 o equivalencia 1000) */
+    function isValidMethod(methodText, expectedNumbersGroups) {
+      const raw = normText(methodText);
+      const compact = raw.replace(/\s+/g, '').replace(/−/g, '-');
+      if (compact.length < 4) return false;
+      // Debe contener algún operador o signo de paso (=, /, ÷, *, x, ·, ->, →, :, arriba, abajo)
+      const hasOperator = /(=|\/|÷|\*|x|·|->|→|:|entre|por|divid|multipl|arriba|abajo|factor|escalera|tach)/.test(raw);
+      if (!hasOperator) return false;
+      // Debe coincidir con al menos uno de los grupos de números válidos de un método real
+      if (!expectedNumbersGroups || expectedNumbersGroups.length === 0) return true;
+      return expectedNumbersGroups.some(group =>
+        group.every(token => compact.includes(token.toLowerCase().replace(/\s+/g, '')))
+      );
+    }
+
+    /* 2. FLASHCARDS */
+    const FLASHCARDS = [
+      { front: 'Primer paso obligatorio', back: 'Escribir la barra «/» como una fracción con un «1» en el denominador.\nEj: 72 km/h = (72 km) / (1 h).' },
+      { front: 'Regla de Oro de la Opción 2', back: 'Lo que quiero tachar va en el lado OPUESTO.\nSi «h» está abajo, pon «h» arriba en el factor.' },
+      { front: 'Atajo exclusivo km/h ↔ m/s', back: 'km/h → m/s: dividir entre 3,6.\nm/s → km/h: multiplicar por 3,6.\n(No sirve para cm/s ni km/min).' },
+      { front: 'Puente Litro ↔ Metro cúbico', back: '1 L = 1 dm³\n1 mL = 1 cm³\n1 m³ = 1 000 L = 1 000 dm³.' },
+      { front: 'Atajo Densidad g/cm³ ↔ kg/m³', back: '1 g/cm³ = 1 000 kg/m³ = 1 kg/L = 1 g/mL.\nDe g/cm³ a kg/m³ se multiplica por 1 000.' },
+      { front: 'Unidades al cuadrado (²)', back: 'Se eleva también el número.\n1 m² = 100² cm² = 10 000 cm².\n1 km² = 1 000 000 m².' },
+      { front: 'Unidades al cubo (³)', back: 'Se eleva al cubo el número.\n1 m³ = 100³ cm³ = 1 000 000 cm³ (10⁶ cm³).\n1 mm³ = 10⁻⁹ m³.' },
+      { front: 'Aceleración (tiempo al cuadrado)', back: '1 min² = 60² s² = 3 600 s².\n1 h² = 3 600² s² = 12 960 000 s².' }
+    ];
+
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcards-grid');
+      if (!grid) return;
+      grid.innerHTML = FLASHCARDS.map((fc, i) => `
+        <div class="flashcard h-44" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front rounded-xl border-2 border-navy/15 bg-navy text-white p-4 flex flex-col items-center justify-center text-center shadow-soft">
+              <span class="text-[10px] uppercase tracking-widest text-gold-light font-bold mb-1.5">Regla ${i + 1}</span>
+              <p class="font-serif font-bold text-base leading-snug">${fc.front}</p>
+              <span class="text-[10px] text-slate-300 mt-3">Pulsa para girar ↻</span>
+            </div>
+            <div class="flashcard-back rounded-xl border-2 border-gold bg-gold-soft/90 text-ink p-4 flex flex-col items-center justify-center text-center shadow-soft overflow-y-auto">
+              <p class="text-xs leading-relaxed whitespace-pre-line font-medium">${fc.back}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* 3. BANCO DE 60 EJERCICIOS DE PRÁCTICA (3 × 20) — TODOS VERIFICADOS */
+    const SECTIONS_DATA = {
+      /* ---------------- SECCIÓN 1: VELOCIDADES Y TIEMPO (20) ---------------- */
+      sec1: {
+        id: 'sec1',
+        title: 'Sección 1: Fundamentos, Velocidades y Tiempo',
+        subtitle: '20 ejercicios verificados paso a paso para dominar km/h, m/s, cm/s, km/min y cambios de una sola unidad.',
+        accent: 'navy',
+        blocks: [
+          {
+            id: 's1-a', type: 'fill', letter: 'Bloque A',
+            title: 'Velocidades básicas: km/h ↔ m/s (Ejercicios 1 al 8)',
+            instruction: 'Escribe solo el valor numérico final.',
+            items: [
+              { num: 1, parts: ['72 km/h = ', ' m/s'], val: 20, exp: '72 × 1 000 ÷ 3 600 = 20 m/s (o 72 ÷ 3,6 = 20).' },
+              { num: 2, parts: ['36 km/h = ', ' m/s'], val: 10, exp: '36 × 1 000 ÷ 3 600 = 10 m/s.' },
+              { num: 3, parts: ['18 km/h = ', ' m/s'], val: 5, exp: '18 × 1 000 ÷ 3 600 = 5 m/s.' },
+              { num: 4, parts: ['144 km/h = ', ' m/s'], val: 40, exp: '144 × 1 000 ÷ 3 600 = 40 m/s.' },
+              { num: 5, parts: ['108 km/h = ', ' m/s'], val: 30, exp: '108 × 1 000 ÷ 3 600 = 30 m/s.' },
+              { num: 6, parts: ['10 m/s = ', ' km/h'], val: 36, exp: '10 × 0,001 × 3 600 = 36 km/h (o 10 × 3,6 = 36).' },
+              { num: 7, parts: ['15 m/s = ', ' km/h'], val: 54, exp: '15 × 3,6 = 54 km/h.' },
+              { num: 8, parts: ['25 m/s = ', ' km/h'], val: 90, exp: '25 × 3,6 = 90 km/h.' }
+            ]
+          },
+          {
+            id: 's1-b', type: 'fill', letter: 'Bloque B',
+            title: 'Velocidades variadas y solo una unidad (Ejercicios 9 al 15)',
+            instruction: 'Fíjate si cambian las dos unidades o solo una.',
+            items: [
+              { num: 9, parts: ['30 m/s = ', ' km/h'], val: 108, exp: '30 × 3,6 = 108 km/h.' },
+              { num: 10, parts: ['90 km/h = ', ' m/s'], val: 25, exp: '90 ÷ 3,6 = 25 m/s.' },
+              { num: 11, parts: ['20 m/s = ', ' km/h'], val: 72, exp: '20 × 3,6 = 72 km/h.' },
+              { num: 12, parts: ['60 cm/s = ', ' km/h'], val: 2.16, exp: '60 cm = 0,0006 km; 0,0006 × 3 600 = 2,16 km/h.' },
+              { num: 13, parts: ['18 km/min = ', ' m/s'], val: 300, exp: '18 000 m ÷ 60 s = 300 m/s.' },
+              { num: 14, parts: ['250 cm/s = ', ' km/h'], val: 9, exp: '250 ÷ 100 000 × 3 600 = 9 km/h.' },
+              { num: 15, parts: ['0,6 km/min = ', ' m/s'], val: 10, exp: '600 m ÷ 60 s = 10 m/s.' }
+            ]
+          },
+          {
+            id: 's1-c', type: 'match', letter: 'Bloque C',
+            title: 'Unir con flechas: Solo cambia UNA unidad (Ejercicios 16 al 20)',
+            instruction: 'Une cada conversión con su resultado exacto.',
+            pairs: [
+              { num: 16, leftId: 'v1', left: '4,5 km/s → m/s', rightId: 'vr1', right: '4 500 m/s', explanation: 'Solo cambia km → m (× 1 000).' },
+              { num: 17, leftId: 'v2', left: '360 L/h → L/min', rightId: 'vr2', right: '6 L/min', explanation: 'Solo cambia h → min (÷ 60).' },
+              { num: 18, leftId: 'v3', left: '5 m/s → m/min', rightId: 'vr3', right: '300 m/min', explanation: 'Solo cambia s → min (× 60).' },
+              { num: 19, leftId: 'v4', left: '120 cm/s → m/s', rightId: 'vr4', right: '1,2 m/s', explanation: 'Solo cambia cm → m (÷ 100).' },
+              { num: 20, leftId: 'v5', left: '300 m/min → m/s', rightId: 'vr5', right: '5 m/s', explanation: 'Solo cambia min → s (÷ 60).' }
+            ],
+            rightOrder: ['vr3', 'vr5', 'vr1', 'vr4', 'vr2']
+          }
+        ]
+      },
+
+      /* ---------------- SECCIÓN 2: DENSIDAD, CAUDAL Y ÁREAS (20) ---------------- */
+      sec2: {
+        id: 'sec2',
+        title: 'Sección 2: Densidad, Caudales y Superficies',
+        subtitle: '20 ejercicios con potencias (m², m³, cm³) y el puente Litro ↔ m³.',
+        accent: 'forest',
+        blocks: [
+          {
+            id: 's2-a', type: 'fill', letter: 'Bloque A',
+            title: 'Densidades: g/cm³ ↔ kg/m³ (Ejercicios 1 al 8)',
+            instruction: 'Recuerda: 1 g/cm³ = 1 000 kg/m³.',
+            items: [
+              { num: 1, parts: ['0,8 g/cm³ = ', ' kg/m³'], val: 800, exp: '0,8 × 1 000 = 800 kg/m³.' },
+              { num: 2, parts: ['1 g/cm³ (agua) = ', ' kg/m³'], val: 1000, exp: '1 × 1 000 = 1 000 kg/m³.' },
+              { num: 3, parts: ['7,8 g/cm³ (hierro) = ', ' kg/m³'], val: 7800, exp: '7,8 × 1 000 = 7 800 kg/m³.' },
+              { num: 4, parts: ['13,6 g/cm³ (mercurio) = ', ' kg/m³'], val: 13600, exp: '13,6 × 1 000 = 13 600 kg/m³.' },
+              { num: 5, parts: ['0,25 g/cm³ (corcho) = ', ' kg/m³'], val: 250, exp: '0,25 × 1 000 = 250 kg/m³.' },
+              { num: 6, parts: ['2 700 kg/m³ (aluminio) = ', ' g/cm³'], val: 2.7, exp: '2 700 ÷ 1 000 = 2,7 g/cm³.' },
+              { num: 7, parts: ['920 kg/m³ (hielo) = ', ' g/cm³'], val: 0.92, exp: '920 ÷ 1 000 = 0,92 g/cm³.' },
+              { num: 8, parts: ['19 300 kg/m³ (oro) = ', ' g/cm³'], val: 19.3, exp: '19 300 ÷ 1 000 = 19,3 g/cm³.' }
+            ]
+          },
+          {
+            id: 's2-b', type: 'fill', letter: 'Bloque B',
+            title: 'Con litros (L), mL, caudales y áreas (Ejercicios 9 al 15)',
+            instruction: 'Usa 1 L = 1 dm³, 1 mL = 1 cm³ y 1 m³ = 1 000 L.',
+            items: [
+              { num: 9, parts: ['2,5 kg/L = ', ' kg/m³'], val: 2500, exp: '2,5 kg/L × 1 000 L/m³ = 2 500 kg/m³.' },
+              { num: 10, parts: ['1,03 g/mL = ', ' kg/m³'], val: 1030, exp: '1,03 g/mL = 1,03 g/cm³ = 1 030 kg/m³.' },
+              { num: 11, parts: ['500 g/L = ', ' g/cm³'], val: 0.5, exp: '500 g ÷ 1 000 cm³ = 0,5 g/cm³.' },
+              { num: 12, parts: ['18 m³/h = ', ' L/s'], val: 5, exp: '18 × 1 000 ÷ 3 600 = 5 L/s.' },
+              { num: 13, parts: ['600 mL/s = ', ' L/min'], val: 36, exp: '600 × 0,001 × 60 = 36 L/min.' },
+              { num: 14, parts: ['36 m²/h = ', ' dm²/min'], val: 60, exp: '36 × 100 ÷ 60 = 60 dm²/min.' },
+              { num: 15, parts: ['2,4 km²/h = ', ' m²/min'], val: 40000, exp: '2,4 × 1 000 000 ÷ 60 = 40 000 m²/min.' }
+            ]
+          },
+          {
+            id: 's2-c', type: 'mcq', letter: 'Bloque C',
+            title: 'Test de verificación conceptual (Ejercicios 16 al 20)',
+            instruction: 'Elige la respuesta correcta.',
+            items: [
+              { num: 16, question: '¿Cuántos cm³ caben en 1 m³?', options: ['100 cm³', '1 000 cm³', '10 000 cm³', '1 000 000 cm³'], correct: 3, explanation: '1 m³ = 100³ cm³ = 1 000 000 cm³.' },
+              { num: 17, question: '¿Qué magnitud es exactamente equivalente a 1 L?', options: ['1 cm³', '1 dm³', '1 m³', '100 mL'], correct: 1, explanation: 'El puente mágico: 1 L = 1 dm³.' },
+              { num: 18, question: 'Si una densidad vale 800 g/L, ¿cuánto vale en kg/L?', options: ['0,8 kg/L', '8 kg/L', '80 kg/L', '800 000 kg/L'], correct: 0, explanation: 'Solo cambia g → kg (÷ 1 000): 0,8 kg/L.' },
+              { num: 19, question: '48 m²/h expresado en cm²/min equivale a:', options: ['80 cm²/min', '800 cm²/min', '8 000 cm²/min', '480 000 cm²/min'], correct: 2, explanation: '48 × 10 000 ÷ 60 = 8 000 cm²/min.' },
+              { num: 20, question: 'Si en 72 km/h → m/s colocas «3 600 s» arriba y «1 h» abajo:', options: ['Te da 20 m/s', 'Te queda h² debajo y no se tacha', 'Es el atajo rápido', 'Equivale a 0,2 m/s'], correct: 1, explanation: 'Para tachar la «h» que está abajo, tienes que poner «1 h» ARRIBA.' }
+            ]
+          }
+        ]
+      },
+
+      /* ---------------- SECCIÓN 3: CASOS ESPECIALES Y RETOS (20) ---------------- */
+      sec3: {
+        id: 'sec3',
+        title: 'Sección 3: Toneladas, Prefijos Extremos, Aceleración y Retos',
+        subtitle: '20 ejercicios de nivel avanzado (Nivel 4 del cuaderno de prácticas).',
+        accent: 'gold',
+        blocks: [
+          {
+            id: 's3-a', type: 'fill', letter: 'Bloque A',
+            title: 'Toneladas, precios y prefijos pequeños (Ejercicios 1 al 8)',
+            instruction: 'Escribe el número exacto (puedes usar coma o punto decimal).',
+            items: [
+              { num: 1, parts: ['1,8 t/m³ = ', ' kg/L'], val: 1.8, exp: '1 800 kg ÷ 1 000 L = 1,8 kg/L.' },
+              { num: 2, parts: ['7,5 t/m³ = ', ' g/cm³'], val: 7.5, exp: '7,5 × 10⁶ g ÷ 10⁶ cm³ = 7,5 g/cm³.' },
+              { num: 3, parts: ['1,60 €/L = ', ' €/m³'], val: 1600, exp: '1,60 × 1 000 = 1 600 €/m³.' },
+              { num: 4, parts: ['3 mg/cm³ = ', ' kg/m³'], val: 3, exp: '3 × 10⁻⁶ kg ÷ 10⁻⁶ m³ = 3 kg/m³.' },
+              { num: 5, parts: ['2,5 µm/s = ', ' mm/h'], val: 9, exp: '2,5 × 10⁻³ mm × 3 600 s = 9 mm/h.' },
+              { num: 6, parts: ['4,5 mg/mm³ = ', ' kg/m³'], val: 4500, exp: '4,5 × 10⁻⁶ kg ÷ 10⁻⁹ m³ = 4 500 kg/m³.' },
+              { num: 7, parts: ['900 mm/min = ', ' cm/s'], val: 1.5, exp: '900 × 0,1 ÷ 60 = 1,5 cm/s.' },
+              { num: 8, parts: ['12 km/h = ', ' cm/min'], val: 20000, exp: '12 × 100 000 ÷ 60 = 20 000 cm/min.' }
+            ]
+          },
+          {
+            id: 's3-b', type: 'fill', letter: 'Bloque B',
+            title: 'Aceleración y Problema Integrador (Ejercicios 9 al 15)',
+            instruction: 'Recuerda: 1 min² = 3 600 s² y 1 h² = 12 960 000 s².',
+            items: [
+              { num: 9, parts: ['9,8 m/s² = ', ' cm/s²'], val: 980, exp: 'Solo cambia m → cm (× 100): 980 cm/s².' },
+              { num: 10, parts: ['2 m/s² = ', ' km/min²'], val: 7.2, exp: '2 × 0,001 × 3 600 = 7,2 km/min².' },
+              { num: 11, parts: ['10 m/s² = ', ' km/h²'], val: 129600, exp: '10 × 0,001 × 12 960 000 = 129 600 km/h².' },
+              { num: 12, parts: ['180 m/h = ', ' m/s'], val: 0.05, exp: 'Solo cambia h → s (÷ 3 600): 0,05 m/s.' },
+              { num: 13, parts: ['8 900 kg/m³ (cobre) = ', ' g/cm³'], val: 8.9, exp: '8 900 ÷ 1 000 = 8,9 g/cm³.' },
+              { num: 14, parts: ['Manguera 45 L/min = ', ' m³/h'], val: 2.7, exp: '45 × 60 ÷ 1 000 = 2,7 m³/h.' },
+              { num: 15, parts: ['¿Cuántas horas tarda en llenar un depósito de 8,1 m³ a 2,7 m³/h?: ', ' h'], val: 3, exp: '8,1 ÷ 2,7 = 3 horas.' }
+            ]
+          },
+          {
+            id: 's3-c', type: 'mcq', letter: 'Bloque C',
+            title: '¿Quién va más rápido? (Ejercicios 16 al 20)',
+            instruction: 'Pasa las velocidades a m/s para comparar: A: 54 km/h | B: 18 m/s | C: 1 200 m/min | D: 1 400 cm/s.',
+            items: [
+              { num: 16, question: 'A (54 km/h) en m/s es:', options: ['10 m/s', '15 m/s', '18 m/s', '20 m/s'], correct: 1, explanation: '54 ÷ 3,6 = 15 m/s.' },
+              { num: 17, question: 'C (1 200 m/min) en m/s es:', options: ['12 m/s', '14 m/s', '20 m/s', '25 m/s'], correct: 2, explanation: '1 200 ÷ 60 = 20 m/s.' },
+              { num: 18, question: 'D (1 400 cm/s) en m/s es:', options: ['1,4 m/s', '14 m/s', '140 m/s', '0,14 m/s'], correct: 1, explanation: '1 400 ÷ 100 = 14 m/s.' },
+              { num: 19, question: '¿Cuál es el orden CORRECTO de menor a mayor velocidad?', options: ['A < B < C < D', 'D < A < B < C', 'C < B < A < D', 'D < B < A < C'], correct: 1, explanation: '14 (D) < 15 (A) < 18 (B) < 20 (C).' },
+              { num: 20, question: 'Si conviertes 120 L/min a mL/s, el resultado es:', options: ['200 mL/s', '2 000 mL/s', '7 200 mL/s', '20 mL/s'], correct: 1, explanation: '120 × 1 000 ÷ 60 = 2 000 mL/s.' }
+            ]
+          }
+        ]
+      }
+    };
+
+    /* 4. ESTADO GLOBAL Y RENDERIZADO DE SECCIONES */
+    const appState = {
+      activeTab: 'theory',
+      scores: { sec1: null, sec2: null, sec3: null },
+      matches: {},
+      pendingResetSection: null,
+      examTimerInterval: null,
+      examSecondsLeft: 90 * 60
+    };
+    const resizeObservers = [];
+
+    function renderSection(sectionId) {
+      const sec = SECTIONS_DATA[sectionId];
+      const container = document.getElementById(`panel-${sectionId}`);
+      if (!sec || !container) return;
+      const accent = sec.accent === 'gold' ? 'border-t-gold' : sec.accent === 'forest' ? 'border-t-forest' : 'border-t-navy';
+
+      let html = `
+        <div class="bg-white rounded-2xl border border-borderWarm border-t-4 ${accent} shadow-card p-5 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">${sec.title}</h2>
+              <p class="text-sm text-slate-600 mt-1">${sec.subtitle}</p>
+            </div>
+            <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-parchment border border-borderWarm text-xs font-bold text-navy shrink-0">📝 20 ejercicios</div>
+          </div>
+          <div id="summary-${sectionId}" class="hidden mt-5"></div>
+        </div>
+      `;
+
+      sec.blocks.forEach(b => { html += renderBlock(sectionId, b); });
+
+      html += `
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-sm text-slate-600"><strong class="text-navy">¿Has terminado los 20 ejercicios?</strong> Pulsa para corregir.</div>
+          <div class="flex gap-3">
+            <button type="button" onclick="openResetModal('${sectionId}')" class="px-4 py-2.5 rounded-xl border border-borderWarm bg-parchment hover:bg-cream text-slate-700 font-semibold text-sm transition">↺ Reiniciar</button>
+            <button type="button" onclick="gradeSection('${sectionId}')" class="px-6 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm shadow-md transition">✓ Corregir sección</button>
+          </div>
+        </div>`;
+
+      container.innerHTML = html;
+      sec.blocks.forEach(b => { if (b.type === 'match') initMatchBlock(b); });
+    }
+
+    function renderBlock(sectionId, block) {
+      let body = '';
+      if (block.type === 'fill') {
+        body = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">` + block.items.map(it => {
+          const id = `${sectionId}-ex-${it.num}`;
+          return `<div id="${id}" class="rounded-xl border border-borderWarm bg-white p-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-md bg-cream text-navy font-bold text-xs flex items-center justify-center shrink-0 border border-borderWarm">${it.num}</span>
+              <div class="text-sm font-medium text-ink flex-1">${it.parts[0]}<input id="${id}-in" type="text" placeholder="?" autocomplete="off" class="gap-input w-24 sm:w-28 mx-1 px-2 py-1 rounded-lg border-2 border-borderWarm bg-parchment text-navy font-bold text-center text-sm"/>${it.parts[1]}</div>
+            </div>
+            <div id="${id}-fb" class="hidden mt-2 text-xs"></div>
+          </div>`;
+        }).join('') + `</div>`;
+      } else if (block.type === 'mcq') {
+        body = `<div class="space-y-3.5">` + block.items.map(it => {
+          const id = `${sectionId}-ex-${it.num}`;
+          return `<div id="${id}" class="rounded-xl border border-borderWarm bg-white p-4">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-cream text-navy font-bold text-xs flex items-center justify-center shrink-0 border border-borderWarm">${it.num}</span>
+              <div class="flex-1 space-y-2">
+                <p class="text-sm font-semibold text-navy">${it.question}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${it.options.map((op, i) => `<label class="flex items-center gap-2 p-2 rounded-lg border border-borderWarm bg-parchment/60 hover:bg-gold-soft/40 cursor-pointer text-xs sm:text-sm"><input type="radio" name="${id}-opt" value="${i}" class="accent-navy"/><span>${op}</span></label>`).join('')}
+                </div>
+                <div id="${id}-fb" class="hidden text-xs"></div>
+              </div>
+            </div>
+          </div>`;
+        }).join('') + `</div>`;
+      } else if (block.type === 'match') {
+        const rightMap = {};
+        block.pairs.forEach(p => rightMap[p.rightId] = p);
+        const ordR = block.rightOrder.map(id => rightMap[id]);
+        body = `
+          <div class="space-y-3">
+            <div class="flex justify-between text-xs text-slate-500 bg-parchment px-3.5 py-2 rounded-xl border border-borderWarm">
+              <span>💡 Haz clic en una tarjeta de la <strong>izquierda</strong> y luego en su pareja de la <strong>derecha</strong>.</span>
+              <button type="button" onclick="clearMatchBlock('${block.id}')" class="text-navy font-semibold hover:underline">Limpiar flechas</button>
+            </div>
+            <div id="match-wrap-${block.id}" class="relative py-1">
+              <svg id="match-svg-${block.id}" class="match-svg">
+                <defs>
+                  <marker id="arrow-pending-${block.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#C59B27"/></marker>
+                  <marker id="arrow-correct-${block.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#16A34A"/></marker>
+                  <marker id="arrow-wrong-${block.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#DC2626"/></marker>
+                </defs>
+                <g id="match-lines-${block.id}"></g>
+              </svg>
+              <div class="grid grid-cols-2 gap-6 sm:gap-16 relative z-20">
+                <div class="space-y-2.5">${block.pairs.map(p => `<button type="button" id="left-${block.id}-${p.leftId}" data-left="${p.leftId}" onclick="handleMatchLeftClick('${block.id}','${p.leftId}')" class="match-left-btn w-full text-left p-3 rounded-xl border-2 border-borderWarm bg-white hover:border-gold transition flex items-center gap-2 text-xs sm:text-sm font-medium"><span class="w-6 h-6 rounded bg-cream text-navy font-bold text-xs flex items-center justify-center shrink-0">${p.num}</span><span>${p.left}</span></button>`).join('')}</div>
+                <div class="space-y-2.5">${ordR.map((p, i) => `<button type="button" id="right-${block.id}-${p.rightId}" data-right="${p.rightId}" onclick="handleMatchRightClick('${block.id}','${p.rightId}')" class="match-right-btn w-full text-left p-3 rounded-xl border-2 border-borderWarm bg-parchment/60 hover:border-navy transition flex items-center gap-2 text-xs sm:text-sm font-medium"><span class="w-6 h-6 rounded bg-white text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 border">${String.fromCharCode(65+i)}</span><span>${p.right}</span></button>`).join('')}</div>
+              </div>
+            </div>
+            <div id="match-feedback-${block.id}" class="hidden space-y-1.5 text-xs"></div>
+          </div>`;
+      }
+
+      return `<div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-4">
+        <div class="border-b border-borderWarm pb-3">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gold bg-gold-soft px-2.5 py-0.5 rounded-full border border-gold/30">${block.letter}</span>
+          <h3 class="font-serif text-lg sm:text-xl font-bold text-navy mt-1.5">${block.title}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">${block.instruction}</p>
+        </div>${body}</div>`;
+    }
+
+    /* 5. FLECHAS SVG */
+    function initMatchBlock(block) {
+      appState.matches[block.id] = { selectedLeft: null, links: {}, graded: false, results: {} };
+      const wrap = document.getElementById(`match-wrap-${block.id}`);
+      if (wrap && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => drawMatchLines(block.id));
+        ro.observe(wrap); resizeObservers.push(ro);
+      }
+    }
+    function handleMatchLeftClick(bid, lid) {
+      const st = appState.matches[bid]; if (!st) return;
+      st.selectedLeft = st.selectedLeft === lid ? null : lid; st.graded = false; updateMatchVisuals(bid);
+    }
+    function handleMatchRightClick(bid, rid) {
+      const st = appState.matches[bid]; if (!st) return;
+      if (st.selectedLeft) {
+        Object.keys(st.links).forEach(l => { if (st.links[l] === rid) delete st.links[l]; });
+        st.links[st.selectedLeft] = rid; st.selectedLeft = null; st.graded = false; updateMatchVisuals(bid);
+      } else {
+        const c = Object.keys(st.links).find(l => st.links[l] === rid);
+        if (c) { delete st.links[c]; st.graded = false; updateMatchVisuals(bid); }
+      }
+    }
+    function clearMatchBlock(bid) {
+      const st = appState.matches[bid]; if (!st) return;
+      st.selectedLeft = null; st.links = {}; st.graded = false; st.results = {};
+      const fb = document.getElementById(`match-feedback-${bid}`); if (fb) { fb.innerHTML = ''; fb.classList.add('hidden'); }
+      updateMatchVisuals(bid);
+    }
+    function updateMatchVisuals(bid) {
+      const st = appState.matches[bid], wrap = document.getElementById(`match-wrap-${bid}`);
+      if (!st || !wrap) return;
+      const usedR = new Set(Object.values(st.links));
+      wrap.querySelectorAll('.match-left-btn').forEach(b => {
+        const l = b.dataset.left;
+        b.classList.remove('border-gold','bg-gold-soft/70','border-navy','bg-navy/5','border-green-500','bg-green-50','border-red-400','bg-red-50','border-borderWarm','bg-white');
+        if (st.graded) b.classList.add(st.results[l] ? 'border-green-500' : 'border-red-400', st.results[l] ? 'bg-green-50' : 'bg-red-50');
+        else if (st.selectedLeft === l) b.classList.add('border-gold','bg-gold-soft/70');
+        else if (st.links[l]) b.classList.add('border-navy','bg-navy/5');
+        else b.classList.add('border-borderWarm','bg-white');
+      });
+      wrap.querySelectorAll('.match-right-btn').forEach(b => {
+        const r = b.dataset.right;
+        b.classList.remove('border-navy','bg-navy/5','border-borderWarm','bg-parchment/60','border-green-500','bg-green-50','border-red-400','bg-red-50');
+        if (st.graded) {
+          const l = Object.keys(st.links).find(k => st.links[k] === r);
+          if (l) b.classList.add(st.results[l] ? 'border-green-500' : 'border-red-400', st.results[l] ? 'bg-green-50' : 'bg-red-50');
+          else b.classList.add('border-borderWarm','bg-parchment/60');
+        } else if (usedR.has(r)) b.classList.add('border-navy','bg-navy/5');
+        else b.classList.add('border-borderWarm','bg-parchment/60');
+      });
+      drawMatchLines(bid);
+    }
+    function drawMatchLines(bid) {
+      const st = appState.matches[bid], wrap = document.getElementById(`match-wrap-${bid}`), g = document.getElementById(`match-lines-${bid}`);
+      if (!st || !wrap || !g) return;
+      const wr = wrap.getBoundingClientRect(); if (wr.width === 0) return;
+      g.innerHTML = '';
+      Object.entries(st.links).forEach(([l, r]) => {
+        const le = document.getElementById(`left-${bid}-${l}`), re = document.getElementById(`right-${bid}-${r}`);
+        if (!le || !re) return;
+        const lr = le.getBoundingClientRect(), rr = re.getBoundingClientRect();
+        const x1 = lr.right - wr.left, y1 = lr.top + lr.height/2 - wr.top;
+        const x2 = rr.left - wr.left - 3, y2 = rr.top + rr.height/2 - wr.top;
+        const dx = Math.max(24, (x2 - x1) * 0.45);
+        let c = '#C59B27', m = `arrow-pending-${bid}`;
+        if (st.graded) { c = st.results[l] ? '#16A34A' : '#DC2626'; m = st.results[l] ? `arrow-correct-${bid}` : `arrow-wrong-${bid}`; }
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill','none'); path.setAttribute('stroke',c); path.setAttribute('stroke-width','2.5');
+        path.setAttribute('marker-end', `url(#${m})`); g.appendChild(path);
+      });
+    }
+    function redrawAllMatches() { Object.keys(appState.matches).forEach(drawMatchLines); }
+
+    /* 6. CORRECCIÓN DE SECCIONES DE PRÁCTICA */
+    function gradeSection(sectionId) {
+      const sec = SECTIONS_DATA[sectionId]; let score = 0;
+      sec.blocks.forEach(b => {
+        if (b.type === 'fill') {
+          b.items.forEach(it => {
+            const id = `${sectionId}-ex-${it.num}`;
+            const inp = document.getElementById(`${id}-in`), fb = document.getElementById(`${id}-fb`);
+            const ok = inp ? isNumericMatch(inp.value, it.val) : false;
+            if (inp) { inp.classList.remove('border-borderWarm','border-green-500','border-red-400'); inp.classList.add(ok ? 'border-green-500' : 'border-red-400'); }
+            if (ok) { score++; if (fb) { fb.innerHTML = `<span class="text-green-700 font-semibold">✓ Correcto</span>`; fb.classList.remove('hidden'); } }
+            else if (fb) { fb.innerHTML = `<span class="text-red-700 font-semibold">✕ Correcta: ${it.val}.</span> <span class="text-slate-600">${it.exp}</span>`; fb.classList.remove('hidden'); }
+          });
+        } else if (b.type === 'mcq') {
+          b.items.forEach(it => {
+            const id = `${sectionId}-ex-${it.num}`, fb = document.getElementById(`${id}-fb`);
+            const sel = document.querySelector(`input[name="${id}-opt"]:checked`);
+            const ok = sel && Number(sel.value) === it.correct;
+            if (ok) { score++; if (fb) { fb.innerHTML = `<span class="text-green-700 font-semibold">✓ Correcto</span>`; fb.classList.remove('hidden'); } }
+            else if (fb) { fb.innerHTML = `<span class="text-red-700 font-semibold">✕ Correcta: ${it.options[it.correct]}.</span> <span class="text-slate-600">${it.explanation}</span>`; fb.classList.remove('hidden'); }
+          });
+        } else if (b.type === 'match') {
+          const st = appState.matches[b.id]; st.selectedLeft = null; st.graded = true; st.results = {};
+          let html = '';
+          b.pairs.forEach(p => {
+            const ok = st.links[p.leftId] === p.rightId; st.results[p.leftId] = ok;
+            if (ok) { score++; html += `<div class="text-green-800 bg-green-50 border border-green-200 rounded px-2.5 py-1">✓ Ej. ${p.num}: ¡Correcto!</div>`; }
+            else html += `<div class="bg-red-50 border border-red-200 rounded p-2"><strong>✕ Ej. ${p.num}:</strong> ${p.left} → <strong>${p.right}</strong>. ${p.explanation}</div>`;
+          });
+          updateMatchVisuals(b.id);
+          const fbc = document.getElementById(`match-feedback-${b.id}`); if (fbc) { fbc.innerHTML = html; fbc.classList.remove('hidden'); }
+        }
+      });
+      appState.scores[sectionId] = score;
+      const pct = Math.round((score / 20) * 100);
+      const sum = document.getElementById(`summary-${sectionId}`);
+      if (sum) {
+        sum.innerHTML = `<div class="rounded-xl border p-4 ${pct >= 70 ? 'bg-green-50 border-green-300 text-green-900' : 'bg-amber-50 border-amber-300 text-amber-900'}"><div class="font-serif text-xl font-bold">${score} / 20 aciertos (${pct}%)</div></div>`;
+        sum.classList.remove('hidden'); sum.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      updateGlobalProgress();
+    }
+
+    function updateGlobalProgress() {
+      let total = 0;
+      ['sec1','sec2','sec3'].forEach(id => {
+        const sc = appState.scores[id], b = document.getElementById(`badge-${id}`);
+        if (sc !== null) { total += sc; if (b) b.textContent = `${sc}/20`; }
+        else if (b) b.textContent = '20';
+      });
+      const pct = Math.round((total / 60) * 100);
+      document.getElementById('global-score-text').textContent = `${total} / 60 pts`;
+      document.getElementById('global-percent').textContent = `${pct}%`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+    }
+
+    /* 7. EXAMEN FINAL (12 PROBLEMAS CON MÉTODO OBLIGATORIO · 1H 30M) */
+    const EXAM_PROBLEMS = [
+      {
+        num: 1, pts: 1,
+        prompt: 'Convierte <strong>72 km/h</strong> a <strong>m/s</strong>.',
+        ans: 20, unit: 'm/s',
+        methodGroups: [['72000', '3600'], ['1000', '3600'], ['3.6'], ['0.001', '3600']],
+        sample: 'Opción 1: 72 km = 72 000 m; 1 h = 3 600 s → 72 000 / 3 600 = 20 m/s. | Opción 2: (72 km/1 h)·(1 000 m/1 km)·(1 h/3 600 s) = 20 m/s. | Atajo: 72 ÷ 3,6 = 20 m/s.'
+      },
+      {
+        num: 2, pts: 1,
+        prompt: 'Convierte <strong>25 m/s</strong> a <strong>km/h</strong>.',
+        ans: 90, unit: 'km/h',
+        methodGroups: [['0.025', '3600'], ['0.001', '3600'], ['1000', '3600'], ['3.6']],
+        sample: 'Opción 1: 25 m = 0,025 km; 1 s = 1/3 600 h → 0,025 × 3 600 = 90 km/h. | Opción 2: (25 m/1 s)·(1 km/1 000 m)·(3 600 s/1 h) = 90 km/h. | Atajo: 25 × 3,6 = 90 km/h.'
+      },
+      {
+        num: 3, pts: 1,
+        prompt: 'Convierte <strong>60 cm/s</strong> a <strong>km/h</strong>.',
+        ans: 2.16, unit: 'km/h',
+        methodGroups: [['0.0006', '3600'], ['100000', '3600'], ['100', '1000', '3600']],
+        sample: 'Opción 1: 60 cm = 0,0006 km; 0,0006 × 3 600 = 2,16 km/h. | Opción 2: (60 cm/1 s)·(1 km/100 000 cm)·(3 600 s/1 h) = 2,16 km/h.'
+      },
+      {
+        num: 4, pts: 1,
+        prompt: 'Convierte <strong>18 km/min</strong> a <strong>m/s</strong>.',
+        ans: 300, unit: 'm/s',
+        methodGroups: [['18000', '60'], ['1000', '60']],
+        sample: 'Opción 1: 18 000 m / 60 s = 300 m/s. | Opción 2: (18 km/1 min)·(1 000 m/1 km)·(1 min/60 s) = 300 m/s.'
+      },
+      {
+        num: 5, pts: 1,
+        prompt: 'Convierte la densidad del aceite <strong>0,8 g/cm³</strong> a <strong>kg/m³</strong> (S.I.).',
+        ans: 800, unit: 'kg/m³',
+        methodGroups: [['0.0008', '0.000001'], ['1000', '1000000'], ['0.001', '1000000'], ['0.8', '1000'], ['10^6'], ['10^-6']],
+        sample: 'Opción 1: 0,0008 kg / 10⁻⁶ m³ = 800 kg/m³. | Opción 2: (0,8 g/1 cm³)·(1 kg/1 000 g)·(10⁶ cm³/1 m³) = 800 kg/m³. | Atajo: 0,8 × 1 000 = 800 kg/m³.'
+      },
+      {
+        num: 6, pts: 1,
+        prompt: 'Convierte la densidad del aluminio <strong>2 700 kg/m³</strong> a <strong>g/cm³</strong>.',
+        ans: 2.7, unit: 'g/cm³',
+        methodGroups: [['2700000', '1000000'], ['1000', '1000000'], ['2700', '1000'], ['10^6']],
+        sample: 'Opción 1: 2 700 000 g / 1 000 000 cm³ = 2,7 g/cm³. | Atajo: 2 700 ÷ 1 000 = 2,7 g/cm³.'
+      },
+      {
+        num: 7, pts: 1,
+        prompt: 'Convierte el caudal <strong>18 m³/h</strong> a <strong>L/s</strong>.',
+        ans: 5, unit: 'L/s',
+        methodGroups: [['18000', '3600'], ['1000', '3600']],
+        sample: 'Opción 1: 18 m³ = 18 000 L; 1 h = 3 600 s → 18 000 / 3 600 = 5 L/s.'
+      },
+      {
+        num: 8, pts: 1,
+        prompt: 'Convierte el área por tiempo <strong>48 m²/h</strong> a <strong>cm²/min</strong>.',
+        ans: 8000, unit: 'cm²/min',
+        methodGroups: [['480000', '60'], ['10000', '60']],
+        sample: 'Opción 1: 48 m² = 480 000 cm²; 1 h = 60 min → 480 000 / 60 = 8 000 cm²/min.'
+      },
+      {
+        num: 9, pts: 0.5,
+        prompt: 'Convierte <strong>1,8 t/m³</strong> a <strong>kg/L</strong>.',
+        ans: 1.8, unit: 'kg/L',
+        methodGroups: [['1800', '1000'], ['1000']],
+        sample: 'Opción 1: 1,8 t = 1 800 kg; 1 m³ = 1 000 L → 1 800 / 1 000 = 1,8 kg/L.'
+      },
+      {
+        num: 10, pts: 0.5,
+        prompt: 'Convierte <strong>4,5 mg/mm³</strong> a <strong>kg/m³</strong>.',
+        ans: 4500, unit: 'kg/m³',
+        methodGroups: [['10^-6', '10^-9'], ['10^-6', '10^9'], ['1000']],
+        sample: 'Opción 1: 4,5·10⁻⁶ kg / 10⁻⁹ m³ = 4,5·10³ = 4 500 kg/m³.'
+      },
+      {
+        num: 11, pts: 0.5,
+        prompt: 'Aceleración: convierte <strong>2 m/s²</strong> a <strong>km/min²</strong>.',
+        ans: 7.2, unit: 'km/min²',
+        methodGroups: [['0.002', '3600'], ['0.001', '3600'], ['1000', '3600'], ['60^2']],
+        sample: 'Opción 1: 2 m = 0,002 km; 1 s² = 1/3 600 min² → 0,002 × 3 600 = 7,2 km/min².'
+      },
+      {
+        num: 12, pts: 0.5,
+        prompt: 'Aceleración: convierte <strong>10 m/s²</strong> a <strong>km/h²</strong>.',
+        ans: 129600, unit: 'km/h²',
+        methodGroups: [['12960000'], ['3600^2'], ['3600', '3600']],
+        sample: 'Opción 2: (10 m/1 s²)·(1 km/1 000 m)·(12 960 000 s²/1 h²) = 129 600 km/h².'
+      }
+    ];
+
+    function renderExam() {
+      const container = document.getElementById('panel-exam');
+      if (!container) return;
+
+      const cardsHtml = EXAM_PROBLEMS.map(p => `
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-navy text-white font-bold text-xs flex items-center justify-center shrink-0">${p.num}</span>
+              <p class="text-sm sm:text-[15px] font-semibold text-navy pt-0.5">${p.prompt}</p>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cream text-navy shrink-0">${p.pts} pt</span>
+          </div>
+          <div class="pl-10 space-y-2.5">
+            <div>
+              <label class="text-xs font-bold uppercase tracking-wide text-slate-500 block mb-1">Método / Desarrollo (obligatorio — Opción 1, Opción 2 o atajo válido):</label>
+              <textarea id="ex-m-${p.num}" rows="2" placeholder="Ej.: (72 km / 1 h) · (1000 m / 1 km) · (1 h / 3600 s) = 72000 / 3600   o   72 / 3,6" class="gap-input w-full p-2.5 rounded-xl border-2 border-borderWarm bg-parchment/60 text-xs sm:text-sm font-mono"></textarea>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold uppercase tracking-wide text-slate-500">Resultado final:</label>
+              <input id="ex-r-${p.num}" type="text" placeholder="?" autocomplete="off" class="gap-input w-36 px-3 py-1.5 rounded-lg border-2 border-borderWarm bg-white text-navy font-bold text-sm text-center" />
+              <span class="text-sm font-semibold text-forest">${p.unit}</span>
+            </div>
+            <div id="ex-fb-${p.num}" class="hidden"></div>
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-borderWarm border-t-4 border-t-gold shadow-card p-5 sm:p-7">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold bg-gold-soft px-3 py-1 rounded-full border border-gold/30 mb-2">
+                🎓 Examen Oficial · 12 Problemas · 1 h 30 min
+              </span>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">Examen: Factores de Conversión Compuestos</h2>
+              <p class="text-sm text-slate-600 mt-1">Se evalúa tanto el <strong>resultado numérico</strong> (50%) como que hayas escrito un <strong>método válido</strong> (50%), ya sea Opción 1, Opción 2 o un atajo matemático correcto.</p>
+            </div>
+            <div class="bg-navy text-white rounded-2xl p-4 min-w-[210px] text-center shadow-md border border-gold/40 shrink-0">
+              <div class="text-[10px] uppercase tracking-widest text-gold-light font-bold">Tiempo Restante</div>
+              <div id="exam-timer" class="font-serif text-3xl font-bold tracking-wider my-1">01:30:00</div>
+              <div class="flex items-center justify-center gap-2 mt-1">
+                <button type="button" id="btn-start-exam" onclick="startExamTimer()" class="px-3 py-1 rounded-lg bg-gold hover:bg-amber-600 text-white text-xs font-bold transition">▶ Iniciar reloj</button>
+                <button type="button" onclick="resetExamTimer()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">↺</button>
+              </div>
+            </div>
+          </div>
+          <div id="exam-summary" class="hidden mt-5"></div>
+        </div>
+        ${cardsHtml}
+        <div class="bg-white rounded-2xl border border-borderWarm shadow-card p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-sm text-slate-600"><strong class="text-navy">¿Has revisado tus 12 desarrollos?</strong> Al entregar se detendrá el reloj y recibirás tu nota sobre 10.</div>
+          <button type="button" onclick="gradeExam()" class="px-8 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-bold text-sm shadow-lg transition">🎓 Entregar y Corregir Examen</button>
+        </div>
+      `;
+    }
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+    function startExamTimer() {
+      if (appState.examTimerInterval) return;
+      document.getElementById('btn-start-exam').textContent = '⏸ En curso';
+      appState.examTimerInterval = setInterval(() => {
+        if (appState.examSecondsLeft > 0) {
+          appState.examSecondsLeft--;
+          const el = document.getElementById('exam-timer');
+          if (el) {
+            el.textContent = formatTime(appState.examSecondsLeft);
+            if (appState.examSecondsLeft <= 300) el.classList.add('text-red-300', 'timer-warning');
+          }
+        } else { clearInterval(appState.examTimerInterval); appState.examTimerInterval = null; gradeExam(); }
+      }, 1000);
+    }
+    function resetExamTimer() {
+      clearInterval(appState.examTimerInterval); appState.examTimerInterval = null; appState.examSecondsLeft = 90 * 60;
+      const el = document.getElementById('exam-timer');
+      if (el) { el.textContent = '01:30:00'; el.classList.remove('text-red-300', 'timer-warning'); }
+      const b = document.getElementById('btn-start-exam'); if (b) b.textContent = '▶ Iniciar reloj';
+    }
+
+    function gradeExam() {
+      clearInterval(appState.examTimerInterval); appState.examTimerInterval = null;
+      let totalPts = 0; // Suma máxima = 10.0 exactos (8×1 + 4×0.5)
+      EXAM_PROBLEMS.forEach(p => {
+        const mVal = document.getElementById(`ex-m-${p.num}`).value;
+        const rVal = document.getElementById(`ex-r-${p.num}`).value;
+        const rOk = isNumericMatch(rVal, p.ans);
+        const mOk = isValidMethod(mVal, p.methodGroups);
+        let earned = 0;
+        if (rOk && mOk) earned = p.pts;
+        else if (rOk && !mOk) earned = p.pts * 0.5;
+        else if (!rOk && mOk) earned = p.pts * 0.25;
+        totalPts += earned;
+
+        const fb = document.getElementById(`ex-fb-${p.num}`);
+        if (fb) {
+          const cls = earned === p.pts ? 'bg-green-50 border-green-200 text-green-900' : (earned > 0 ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-red-50 border-red-200 text-red-900');
+          fb.innerHTML = `<div class="text-xs rounded-xl p-3 border ${cls} space-y-1">
+            <div><strong>Puntuación: ${earned.toFixed(2)} / ${p.pts} pt</strong> &nbsp;·&nbsp; Resultado: ${rOk ? '✓ Correcto' : '✕ Incorrecto (' + p.ans + ' ' + p.unit + ')'} &nbsp;·&nbsp; Método: ${mOk ? '✓ Válido' : '✕ Falta o no válido'}</div>
+            <div class="text-slate-700"><strong>Formas válidas:</strong> ${p.sample}</div>
+          </div>`;
+          fb.classList.remove('hidden');
+        }
+      });
+
+      const nota = Math.min(10, Math.round(totalPts * 100) / 100);
+      const sum = document.getElementById('exam-summary');
+      if (sum) {
+        sum.innerHTML = `<div class="rounded-xl border-2 p-5 ${nota >= 5 ? 'bg-green-50 border-green-300 text-green-900' : 'bg-red-50 border-red-300 text-red-900'}">
+          <div class="font-serif text-2xl font-bold">Nota del examen: ${nota.toFixed(2)} / 10</div>
+          <p class="text-sm mt-1">Se ha dado por válido cualquier procedimiento correcto (Opción 1, Opción 2 o atajos matemáticos equivalentes).</p>
+        </div>`;
+        sum.classList.remove('hidden'); sum.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    /* 8. MODAL Y PESTAÑAS */
+    function openResetModal(id) { appState.pendingResetSection = id; const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeResetModal() { appState.pendingResetSection = null; const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function confirmResetSection() {
+      const id = appState.pendingResetSection; closeResetModal(); if (!id) return;
+      appState.scores[id] = null; renderSection(id); updateGlobalProgress();
+      requestAnimationFrame(redrawAllMatches); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabId}`));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', active);
+        if (active) { btn.classList.remove('bg-white/10','text-slate-200','hover:bg-white/20','bg-gold/25','text-gold-light'); btn.classList.add('bg-white','text-navy','shadow-sm'); }
+        else if (btn.dataset.tab === 'exam') { btn.classList.remove('bg-white','text-navy','shadow-sm'); btn.classList.add('bg-gold/25','text-gold-light'); }
+        else { btn.classList.remove('bg-white','text-navy','shadow-sm'); btn.classList.add('bg-white/10','text-slate-200','hover:bg-white/20'); }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      requestAnimationFrame(() => { redrawAllMatches(); setTimeout(redrawAllMatches, 120); });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFlashcards(); renderSection('sec1'); renderSection('sec2'); renderSection('sec3'); renderExam(); updateGlobalProgress();
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('modal-cancel').addEventListener('click', closeResetModal);
+      document.getElementById('modal-confirm').addEventListener('click', confirmResetSection);
+      document.getElementById('reset-modal').addEventListener('click', e => { if (e.target.id === 'reset-modal') closeResetModal(); });
+      window.addEventListener('resize', () => requestAnimationFrame(redrawAllMatches));
+    });
+  </script>
+</body>
+</html>
